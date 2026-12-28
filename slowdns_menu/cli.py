@@ -1,160 +1,1000 @@
-# Protected module (slowdns_menu.cli) — Script by Terousd
-import base64 as _b, hashlib as _h, hmac as _m, sys as _s, zlib as _z
+"""Interactive dashboard & CLI entrypoint — Script by Terousd."""
 
-_S = _b.b85decode("%}(80xXGT`L$5{fDmj4e")
-_A = _b.b85decode("%X>*L18t^tmQ3qFlgp4w")
-_B = _b.b85decode("6(b#7=4ypuAwx)?!vec`")
-_M = _b.b85decode("<IO&bM-Z}w*j&r_j9Q1V9Xv#hYU*wHhkFV#;sz6#")
-_P = _b.b85decode(
-    "SpNCb$O}l#v;}yw7U(B-)KO<N5L>An#?e2P$4oW}zXGD-1y<%H3(R9Zd1-$)1dIYAU+S0T1N~lYukNHr@ae$O!3CF(zMlrS(2F_E"
-    "(Hge|2|ZN90<&b7vt~3ZHV=k<+gE3JD`+l&^yXsf7nck-FHaOLH_EFogIwNJ{iu=>J#>CTtcQ4VmCVNtNSF#c-hMV&gScX=@ST53"
-    "4_Z*x@1op5Z?1rCi~h>i57(|oE-}pMv<R9EOLes9g91?gQ?FB&R}ym^w}M^7JmLVTHf_vO)4*(B+uU6Mj`lne=lnmR0kQz!_OE?("
-    "YC_XuIIdd9|8V<T1!daYH{s2I{W-CH$-&w!DEMg2;rbUu3M%S%2oEJOS{gNMEn(eK%&yeG$G+HoU`L;}-}aagCD#*Zf{Gwpzv2LI"
-    "aM*<zrV+^Bif7sz(pX!gD@#2R3Rdc@DVc-$nO?flK6zQ0YqWU;;g-tx0fWBRXU`xr9RgdgW}pS~;eHUqHF6*knU45#VGxmUU2snn"
-    "AX728u(#<yJm%XVZ)N`Of|D?x`8xa4sci>Rb$MJ3a)w#IToe{A53A%<B}Uinr=B$ZinTMi?JSFSmK;W#MI$X5D(#MCdnXi$!IBPs"
-    "PDKv;0!T%Wp)z0$TYj4?c|Sf_V#E34ui+#<0M<gfK8k<tqS<vd6Y;kGimR6vdt+VF%8uQI=HxE0tly6Il9r_)l<dW4&vT7O6g#fl"
-    "RgSnoy(55&9oxjZ?Fk=+$%-K~$K$CVHb<te@f*j!0L@G$Bts^amxQ!LwGxJFzQYU9H?%g3vAEj13ZxP%EUt&q&8a_Gexn60s4#>d"
-    "J#|idcZO5b>M@P>yT`)UMEDb<ajb)@r7~%DJ2(Y@7f4DCq6|IA^;7Y0qcsl8EqTwPEFi7S;zPi$6Z5CjZx)SqmOXtm^tmTYs-0ci"
-    "Ja$PobMKn{kPg<NVsZ_2`Z+qIaPdRv1zHPzYfJm;pqm0nip-#!Gn=AzbW1v1{y-&XynRHj4o=3;1oGCmxUKI7a>#RCUhsdjrI)nJ"
-    "TpdoYgXpD30~qgix289te8@uFX1c#>s2-&2tbY<hi(p3u59*qjLqQV)Q>k+g9pOBAi`teVQ7rW2G?*YfU=P5Gb@6aH@udo=#CXt)"
-    "J<yy~eD8D@#A)im^}+#$SycyIf(Ar``i49h^1$~#Zi?ud5m_e=NsvortXf*T6e9#;89Y<Tx2UY)W1A9Y4Q3#_A>u|2X_KB$j-Oz^"
-    "Yy9cEvAW0Duvz$Rtl(gqVd!BF>5v_*3>o=~-7j*ZZ+0S?Ihbjpj*W}^xl?Y)v{hYmR+n<KI3H~ODp3#Ss6LjJ^mv7-WQ`GXtiJoA"
-    "Ji{uqb{S|>1$ZiwC&rj!kw6?2OZ@&AgTu9)E@N%TLe4ZD@eNvb4A|-3!_H4e;aTg99Uwm7bEtu%41yUKj3x@r)QGLJjD)OW(r_?f"
-    "IM+B^X2<OkR=p)Ptc>SH-$WCQBMbXDC5}8(qPc@Lz{`<_NgffG)x&QoZWj)NFU%+0ItR*c$9XC>k`<P{Wo-3CFz#s0EF$u{p6b{p"
-    "{)Z-V6;>%_<G)xm{dPzR0ER9tO3b@JeQ)2@>Z*m^s0>{d4^XSy&;T$4BzT%Z6w;5rW5MtI!p*&sua!=lMJC2ODi&JtMI3sP+MDiz"
-    "P1a~)k3%^jLJcq?B8vxm+PL`UC&dVHJ}sjoaUG25YpRJ~xnd9<99rh2_62QA=8Q|!O6UnZ(Zpw2Qec%R$X0&H!EY^^^S59J=yng{"
-    "rf4B-d~S;WL<Yp+SoQYte@rohO??s)1^0jdF1I`ZyY`6H!&|kYTU=}k1=?gJ+ZWeX3xs*J{kRGUb2{{1`~GYdu{Mt!T7KMcj8f~I"
-    "14&&=OnhQ$D}(DBDcF)K<BmxwKy2A3$7dWFt~a?!vk>k@O!APJ4X2&hLdV#C#}46q;_dWPh9T6IMMXjfC{uzrhdbcSO``_d;_}qB"
-    "^Z%uS`DB!4yxCbo{>ecR6SiTQn_htT?@T$0o}Z`B;95lQSSiudzcIjEag3~4|1YJmVoohQBgf8Ih#3<r9q))VUf-&zDbNsjHCH$`"
-    "yva3%z`K|z>&X%gO%`6mU!I9>osr#S>y{59gIpWZbK~X|#NdvlD*^xkKHw28^K3rvEwXN2^9~{Tz3^BtJltBz&QyrT&ywRIC$kxh"
-    "?P4{~k9>@@Yk%!S<V5s?Q+QmsI`ijbOUnOigoWdMW~;Sj@R)mNR8C8(EnqnZw-;gA)#2$e7~kWFbo$OaKQOL<!d5_+hTM>yqbB?<"
-    "TZWUsu7G2U6}WC{rJ#%Y0_7HcRqEchgA*+*lKdzrJ{q2()f1ota8;oY>q9kx8mH*|SI+(!M|?AGYr(VyJI3iVn-{~^RNb|cP2%>p"
-    "W`Sn?6#|u63ix4_i4(etO6?=377j}@lmrR26EzbJG}f>!Kc?(q&ph%u8t0KD_N2+svvSgNhqw*P4F#F-F`sn1)!DqxT2BYmm~Q#G"
-    "%;0FFbR4PM5v%@$a1Mfrnlz9gOv@4d<!VK&1mDG#f1D(w{r14(Uo|I|?T4t!cm!R3q7z#nS5n{Q2Tofow{nQTkrQ7ESZV^?(H|WF"
-    "xUQZ{{t)%sG6=q=Eqy~HujsQ4I0N&h>#L4);JriHph-;yxdj*0=%JHVdqBh&@zXI4G=lo(C=?VE@uYq`t8~U1^&&FZBSqu}zO*{F"
-    "Ygu9>`Wt@VZ)j7UUr_F~eb6xq8zVrWI3()+T$C|*)NlaRh(WO9icx<|u`{Zhi4<9<Z^^kUy&s}rZ00qV_V|1zf->}K{CDM>oH_V|"
-    "bY%^z!_o8IFUX1>QqgNubnTtYh$Yjll%7}c`9$|Q>~0&T$^j7Ncyd%%5s$k4gd|Edtfw9*++Yw+9l2>xr4r*i=x+DWO&2He{o3Sw"
-    "9QREV*xF#pf6ZUB3x~srP3xeZDTZP_E|Kzi>Z&yR+79*!WYMqiAbdp#kTu7M?ID3`ENYPzpPncTr6+CsxaC3lXxMGlC3%&@x6_Go"
-    "j30zf`TaL;dtm(zOA+eeMHMIdD~_XoH?3Y_JR#fsjEg5<*#N4z1k38N{wS#fFP}Tmm-cgy|2pwKvbd4RKsBgP=aM^q?9`d3Oz;f$"
-    "IHQA=3dGt)Qfo=sue?tsh;?r0Fn~&xWhss_{(Mjl8&o-PH6ollgMG0cZQ+S&uch*aIox(vBZ$Y!<|Eu`3+kY|0N)$0?+>H}EWiQE"
-    "b{aweGaci~?s4ME#}->?6@3TW5qzHViSYB4VM^ugvPJK|<7r81puj^w+W3`Y7Ka3PKa$ofC!8DKJTqc}DO;>6HzivBE(3eEo_ewr"
-    "^SQ7JD~+nT5|8RIt^)YJyksCx{5$aGqLbmT18oU211W9`R=_4~NORLfiLx<7o@8X7$guMzLpH=|B!cV(q-cvDGyw}kp|LbU{@d1E"
-    "l&>yf%ZbFKG9~an=G)FjiD9nwS#dcBbD|(zU%lX<*<To2KFpE{Y5<9PM%9ZgDs-We@@3DUhmJ<fCSRYi$8pT6t3BZSt2MUybNwJ!"
-    "4LTeeogv*{oEHg4sNnE*a{>kQ*%<;Wnvdu#1AQ!=)SR!yP)JOKXPAP9JCj1m;9Tj@YjGp4r>OM9KWO={l4f44lcuweYxM#WaH8!`"
-    "-cag;Ft(nRAUlO73m@o3x9k)>wGksgEX;~~b9iso(&Cf`q+FC}6JriH_xQo#?U$Jk{H1-q&aeX#%1w0Kgo=4*XJngwrdwx_wLWYp"
-    "e5^M0%W>o4@JWc7l!KI#agi`*za4Z`K1pijheH5OpFpfd`8(N2*NO51+LCQfMY|%>3Ql#;hyV5DWekvHRa~@|2Ka|}1C+UrgEPs8"
-    "GiKI3(lS#TigyfJ%E95`&h)=)F3nI~_sGpGFAGu|zaNgj>fGyYZsl^4O%4nr4kbEj3P(4Gz><KrVl#Fnt3+4KcG+3Hh>D0}8J-1T"
-    "3N*jpik`9X$YY<aegXoK6MbBgyLWQ468sA!RcM>}9(moq#3JvOT2R_z^d-=xRWPDrfL(k3RbCJ;CGNF4Yna)vY85TF+?)Hp83&N+"
-    ">s?!|f3nuuP@YT_sd^|?+f!WP0KDAlgWHYq7B3Cx7l6v3d^$Wc*&7T>XL}rc`g}eXsp7k2Hltktw)|sR@kBFu9iF~@zIvNb%`b{C"
-    "e>#tb<=Mq9IayP1GT^oirwz^sf;<;HR=u|O%FnqB)C)*->-3jNR;g8pS;QW(3Bm97xN6Rx-O~kx2Y>BQ=F4UuJA=ST+E>`^DT^fu"
-    "x-8QgYJhO?%x*JM$G7=ilFanxZ<TVb+{<<hugwH6UmcfTr-4Y&<HZ9qeDP!w8XCgGJyCy5?*(YfT{@~o>Oo5C>NE)em6{XT`zg<E"
-    "kp^P~1rK8qk-9-dmX|ysWLkMd5;Pz`>}Y5}Fq%d%_z0NRaH9;O9UDc@T>B<WvOAY>Gii%CI>x_McuA20>U0HJITEG+)>^m6Co5;Q"
-    "lt{Q{K;L>#e>?LpcF}X~+=Za4wBj<Z72S$r?Yl-JA0?GH85LGz^N6fF^(Cjh#wyeLoa`?NdAWEuJ7EZPCcO(HalFg)N(2IvQ$ANJ"
-    "teTPwqOqN(=A)g0RWCWJ2F4f`>doYQ$f($89$j@!S6ia6nb>TkmZ-5XLCZ24oUak`566wHx<p|8DFW)!9xd1Xq}#g39~Zux3VMm$"
-    "2D8wux0PG5*nT#+1dGp_9F*Aj8=JI{uOS=472{SsGXEEQC61K6@>~7G!+ch5vF4(SB+&s&0WOek3&9w+`X)NJKjkrBQt4y8dB!y6"
-    "SMP)vJ7|>zL2IwpOn9-J<_+*D+fYg++09---pj}$ttwPaNEE7t{g#5N_r{4|KRwgVbC`2CeN1a+E`+V62C>_bTR(TKi2Vt9B=Ib@"
-    "x#{S{KvJlB(jLg>jFO+(kR6}!7Qo68;DAiq(=3D)+srY4W6C`qc9hoUAvb&0Z&W`*|JpIpTc~ClXUl-!Yf?({=Fk_#&^vz5w63v;"
-    "m|pH<Sk-WJs9tw*{+W#V+jU?VxsjJb328PboM|<@e*Q1z%2AEztpMoRy8FvTceq8`BDiwXzbFUMH$~<=3N^(C3H}Erl4K7KkE0Ba"
-    "X$Y~%>`EUMv>SE_{hZ`_PLjMX*0UU}GKCB-GMkp;>z_DV=B)~u_hLRy7z*I?cU%c;KFE_{wx-oWzZBa|{){bX0Wl~;a7R?9sIZa5"
-    "EKg!Hd*^3bb*m+4gmhX_L0>0j-3F-#pl3gAzZE32@o*9K`GOdVcn<uXx2mAJI?_H*Nk_bfgJ`3?V&*6EmoKve#8`L-ObIG7hfHV1"
-    "UiOGnjW~*K=`Hz+pZKI-+p%}yh}DwFnM&&{vyya~H?<~!;PoZ8VJO>2Y>EkH&r${*jwaZOQv!mMOg>p~;tv*WbMh<(7rK1hiY8v7"
-    ")M|LS*2dN(e1|Xu8vNL~4M`iswWUS|VUL-gHjYKb@S?3a*g88(1kVWgLRNHl-ZOsmN1K&|x>&PspNHkwXKMN*d+rA&9d}6%MpAvN"
-    "!IAM}Va{R!9;+_qNSUS88YwUUWUA@$*K&~9w(er}Dfe~+0>+z&%|jGA{-AXt*Yx;~YDK)s62+Rf=FxZs1f27SG(!|ReWzq(OJNc`"
-    "2~<ZpCG9D8JnjHX60R~a&l-*lI4$ck4K=-{W|Y}qEY5k4gTw42h9inektQfh{@Cm8&T~yd(h)A;fo0f71@!I)EisO%GKpMEc2&b;"
-    "h$|Qn^Pd;o>G56+iQL_SuQ-(iz&vG#|BycE>n0l|djTU_y3vdJWfCXVFgjr!mU?0_fTs$6OVG-5F`c^mE~_sWN6-4k4;I+)jtS2j"
-    "3y=z`XO~^8l?;V0ECiY4AfOp{a~Vk$`qp7vRY`3Kfp(J7Y=TTkp2tNNt=N`P&dd_Z6#d!VQ5~2UR3QDs*HDg6=qpdT_Ar2K&I>C#"
-    "Bi07_sP-mFxAzF|IcL8-5OS86Ve*mFwQSG%xgsjOIB1#)sce*n)FdQ-?1+f1i6vkdQqU#X!oYL@HrJ3()mOJ`b>_dN7ImB9dd8Hf"
-    "Tg$SU5ari{lA_3*OeONr)I|U%7pdadVI0=sDDZ6SEw2J}{@r4omLE$r2ASS}t~s*x14H9>qLVHkKNO1<81=V?=_<1qMxSK)=jz-+"
-    "(f{$kN{2x(NZY;H(pcbhGNNHupUB1*1{s^4CB9@+;sxS-<6Qr`sMvg{ZUl1hPYymsRkp5|lKt;GyUcUX=K+U-L|b310240Kupgmh"
-    "mcv_Gnl?KWw%5dxmy-_?arv{3XssanOdUg*S%OD*NOw2Z&Z*ric}#FJ5X(foyz$A8IQ2{sjjetaeN1ZJq7P?{kKVK<Poi-7B8v%H"
-    "mz)C3h;Lo<#+Cz36EGIM4|t)D1&JukhskahlFKfd`nz0b{cF&TiVQ}Wk7}@0iT;stW-4pzBlCiFs5I6fPZT4<W1|7Yl0kIM#uV)t"
-    "m%x(duxD)W2h0^4WdsEkt?IQ*y3q3L0B7ndm~P9NMZb^#;2FtlP+uui_d^4GYG^u4xKCT+Haa*e9sHA@*(r3o#b4Q6S9V*5P({gS"
-    "n5D6?<O0*KlB4d^8FmF!{R9;ltL7_FrE1PL85CB)$sgLgo40FXt&`0a7c%|F_RgmlXo%sL`ux!Iwabx^9hoeyeJVZabBsn%->Q59"
-    ">$dyR<=hv}%Qj;gC=<O(@${AvVYPfPap?4A9#UoGuCH{0oSi}~`QMyDS|A}>5aBMN42SnO`b$(Elhk+Yz8Cm63SVpxHr2#*LrwLN"
-    "Wa7AN4Q1WP`U=|ObRu7Yav1H__^We5;U<jREtJG;d?>V)HQO<b6IH-4fEV&?)<%}oM=&Ga;_TAf4f;?$2c>zVT`rb^4waUkZQ?%O"
-    "0dR%(FFR!y(xkljzht=OWOR0yB<Ff^b%dfTroj4WTET3Ko5fM4WeMLPS=-Zj$j?wP^KaV$3?(4RV`AP}<f#61mqiY61ciPa6OrNg"
-    "CkH{5g@=m%B!1}~Ufi>Kr|U0|dj@dwaK1Zr?#r)N=9bw#37R~qb5hJ2t4Zx+|JyVX5-TR3FHJ)*8cZ}eV))XRM{8lOarn=Nd+Y@q"
-    "g`d3w`4m^uun?-IXeE`SCYll|h8ti;fL?|wA6j;$!rFU4$_`>q{NIzu5&f%E9d|n7KdS4N44-7;paI_pkxVnPSHC5OYKUfqblUHP"
-    "JR%-GTf$WexR%mTQuXEM)JSVZD5X*6cw-R@YHD^NAQy07MnN~W|L(EFijJTw>cKb)AY;rEKpK2d5@!#Rgx98apf1&-r6)pK$04mb"
-    "00QZ$MXuN8W*7F;1*li{n(UY#JXjo~1jp@DxRl_Qn1i9oR<x5v07)z^IY8mOp~N|+ymusCt}aX|Vg%Te#A80%7QhZQ!Vm!(-PP!&"
-    ">tc5ie`IN-*s>z}7yDah0=;tV|F$g<OoiuiH+Ew_b};1Y`wXPq#2Ef|+P)x$om2XY<!@i*G~6L>dV9EQy#qmn9~!hOR$Eyze~4C3"
-    "jglJZ!19clc6ebJqjjY9X14f%A|ytZAheF~3Xh$<EeS4QN!@G{xf$FE36R*?(w?i68++N|9RmAkccsF3{e8y+jKo=E^p1qJ?%lPQ"
-    "Mv5t_cvh`e0cLTbHH9Z)`ih;zh$;gP?Dq#w4r*O7Lf?3Hc#2~BK*m`2_E+fqV2RVM#tHipW?DWeRpeMol>wsdL4^aN_OB!H#Xr1Q"
-    "sE1^}eaJt#3WD2m|DrtpqfnsNO=+Tb<aEL)@X~P~-{{?Q+>&K04?4fPis;)6eD-R|%ySM5;o=OoFh=7PntHekFZm_jxM3vXbjmmG"
-    "GSo$@p1IUQFa4fe6M?0a6IJ;)3vLpy&NMiT)?;uOx0A9{^b*B@Z~2<MsIsth=B?uP9d=-Lj{oj?*Y(18@=nr0dk>X1@tSRtCq%)W"
-    "{U}g7cJ6?_Imj_SW*AQJ9b~w8Ku}4GU{86bHJL>r6IrV|p!jQyEo|FV|D|Tw*9!3HmL0nXwhmalV8V~6s+UDIVa>ivR&33Cc(RR}"
-    "J~dlhFD=&uNmyCWR^#-8=7%QWK+b6-Z?R{h8v+FtQK5SUy?+mK>M81z_4FWQLf~9%zR52<F;^T}D8P<4+X)k)G>df^6Yl3aMl>yA"
-    "@>hr;NJIuSa-X{_;^Bp%cNspH9rBpZJN!Vn=04Kpe_xA*Gw=lT3<28FWFF~~t;5qp>?75RY8?C+G(iTXT2%zp77aV(C?#V|-7#;V"
-    "G@E7Uv-rLrbx)x|njNT&$@Augb=LIeBjH}(BY?xy?AD~axEu;n3*d{>qmr_D;%>y=rz_0Q!Y*4stDuce05jGTfaaXRdJf0BU_83v"
-    "3l!)n^{8J)1=MXOs%8b9|3^GZt_|`RW`!)_&A$$DulS)cj?9<mZdlJBCKK3R?FCk(_t5V#WpT`!&h98|IYeZeQSA-z6o{8w_CC7&"
-    "DFl2f;)zeu#iX8(HMP`@+Ad*{(TR#eLE7@<io|{srkPgvNAF#C9Mu4R1645Cue&LnW|=b+mK*d5S=*mch!_@3dYpT(@)ZB_+SSEj"
-    "q>IzQRv#pfg%i$lr<uK2nY5W@edj$uOwY(kkH8zkNo1#aU_K<q>jgMT=wczFDJQrq89w^tT03Z#ql(03wal8^sw&3v=W01xIG!rR"
-    "jB`$cu)romYuI4*#sP^nP8=5lJ%2r>U0XT>SOwdYiNSoweaC1QGiT?pL9(`?U^lfV#Px~J3~#i3&HWsnS3$D}vS=S08p3x=u!8=e"
-    "C_h;HwPf_{H>iQWhp<cRDarzQT*LPLqSQ7nz!_Rk2XlcJ1C9#}KKkDj6@1`#>^CV-$OjMrb1P+ui%BT+sM%T#35#z_GcMK7HERgl"
-    "dCIR|PVbh6o*`#2Au&c=YG}+)Z$ww$82J<jc3d>wqhO8@S%E@F&H?oy|G;NH3oMFF1iqnN?iU|DmPzh*(NzFy%7oHAmR>v*W<Ncm"
-    "$GTcbjW$=LXk08^m}Fy+-F-}6(A3jq!N8q*pfa!_-jdU}zsbLDH3B%Qi_uEMxI!rYa#3v-dubT34?7(r(C@3be5R=j*T!=F*>3h6"
-    "k%VY;m2cpN`Ve%#7_m>_SFL;y4nzf57ZZ4Zq7V_68abt-Ej=B#3*^l}HBd}zh|$7SqTR|&-i-$eW^tRLG@Jz``bkk`!SL++XC>?I"
-    "i4iZ#%FIX<E;jmAAFXJHvDoB7sQ1r|q;;B6Fru5l7#)x^-kN#4kpl)n=?}L!>UNpFK)jKeK5xh%4EJ6EGwV)gv|Z=)6YSKhh(}+K"
-    "0YvFbD%f<zPXTo)wZi`oh|`NA@i1Udzl)_136O@bvcNTI<l-_9w)$drzdr~ph;{ZgX+2r>T|lfslob@NbjhkfavJ-TEEuD}t-{w0"
-    "1d7)m8U!p={Uq*9jPwNrmGDL>JFX7f0TNR0Kq>S;a_Ae?`_9UQL7f%hk*{?K<}85XPu{E@6tc+LUFnyGrzy4;0lg)_Uk5YgFbIk#"
-    "S!uD-^1@k#hy>M~gspT0xK><#lW!eUhLZkMnoyPD{{lM4P=i4`>H<5XPFK$2$EEN#{Il)*Lk8Q^Z-UWk^w;=OqAJ*MsY9;=LGuIX"
-    "z)HdPI45NpLf5g$G-UZ2wk;d}IP8Jt8Yw4({w$on@P8bDyM5w1f~ixq)#m<V6k*Jv)z;qx_pu-TyV&r+M_hDiyo*{`W;V@W+|LRg"
-    "%+o?!-C1x!6)&1?JNG_IJO|BNMDIP%`dIIp;0xtsYBF`=NMbPd@BR$_0%KGNkisG@{3wVGhxOSn18UZ()SPbWZQ6l})&5~{pHOD0"
-    "fJF%ppdj7@RiS(Ql}zO^^pr?{y=ze^hdz~1G<B4t%7>CCdUq%xY5O^uof(M}af|6a$)}}K&O(|&fCeQd-=l)k0Zlyy!QSZEwvHJ#"
-    ")s7v^2zba0l(jo2`#D0-g<0mJT4vXd3vjcKhkfU(M?~N^Jrke3?Cbvcc-pVcOe{Vi%L`J@qfW$svQSAN--c0scWWD}D0JDzVL6jN"
-    "x1F!t=CVN{s-k3qZrWtbhQ1sjX}Y`v3pretAMoobm5hKG@hbEmk*I3}3Lkd63U4dpdpPX{+mvg2Fzj8e{{SSIv{i8phu?btKOxf6"
-    "koQMUIbEH07(6OM6a->U;R?PiTv#feq0?IGeWhQN)L+=>>&Jz!I~~Y-keeT$ecXph2MUm3*qzIb8^GzXU>_7Nyei8@Z%&;S2*%R3"
-    "4D*?1CqLjwO35xE5oF-_IuRsaurXSl5^Y=6XdvCiAOP4u*`tUf2RY|94B6W|K!Z}!Nln3!aYX9TR|nCMP4(O{0{uzZiERFaFnjVP"
-    "KW73ll|?9o0!0YhJ%oE|anwVHF<o35-guTOGHD|X+8Po2g6+*W+uLP9cfq3&(`|zz1L|1a)@h89e>nKPME0^Y?i-PoDq4=KME9eQ"
-    "C#0y0E%HBq!}xeoYUztI85{7j;K8$1H>ild@l?7wQExj(dh;(DXQXzSJFq*${3FDbgD-n9?J$x+$94tn!F^#@od$v{4{a6+bk1YT"
-    "Tr;jg?0d5xh4gxm8ZK+&MRr=T9JU$oq<*SC*oB{w*_ipl8=~gpZ@&JjD<G7ejnn6vGVUguLTAnYW2!;VNqYQo1LX62*F_Rtv7c9k"
-    "16E8GGEz(P)yk4h37S+<<IAxIMEQY&<?VN7C7Wo0mk~`cSuePk>E7z81^aTaP66R5wO%U$WR(vb{y{mNaoka+_S!EjX}f-A8TQ@z"
-    "sb&W9)gV{~^Yak@mt+AHjhny=r=$4h9jxVB7U^B;%%Yz7!l8Q`#cK+Bz3H82qV8O)u+ktvBf8L1M=u6HcjDzOpXYP$CZ@%JVXqR}"
-    "*FI(j)!fOkD=2%;tM>~%P465w(t^D!5yc8?I{o&i@6h;f!eqN5sg<DSf|=u`U^Cs@vCM?GJ|ZZ3I|e7d|A_jVzNkK^$uKHtx#J8T"
-    "XN<K~@w4!7Q-7p+^N*BW(#bH=z26eTp6=n8Cnn7Ir;lyHqU-U>KeMmc$p^6>Cnvt^d<v9z0b9JAZPY}6{Eip%mawY$9kYLUDw;Ai"
-    "CL#NBBl3^NbvXJkC1e3Xu(kqi9A*cLx9p9&92fD#58P=X|7HuPJX{{NH&P&sD;W53@NU7QjSR^$%5tls6!(tMHN!4H9d%v+e(!ic"
-    "r+=j|PT;UI=3xIh_DtM6;ODWbSwU+dx6wwuqm`^ZHmJ{Vin*Z5IfOEr20GcN4%5DlwYD-<e^8@XP$ct^GknYi&}G}!qOMeiq!x5h"
-    "J#-rvLl(M1^hsFMi6FsQ@}^s<=8BhaqP*R4Wqsu(ZC3p@FItKKk>c3QM=0Q0+fOs^{U!5W-jpq-d7rZSlYuRabGBtPZ3VeI97X4b"
-    "GIzos);MnLUPAyXZL&pqUpAk#p`(=1Lrzw0{|+{v*lK6If$4;og<uHH5sC7bwmrRi({?dhWyq`+3haM|GuoyN=#FUge}5Ld_tlpM"
-    "@Rup)fp8d3VcI!C7W)axeprZM<!Tj*At^ZTnVj~?frz4TYQy{5ep((ePLt{hKETT~q7`t?C%!`&*eZAnXhB|^6L~QU5**ZBD`gHF"
-    "uU<E~U1RPV`W`?JT4W8C*pVLro<n@_?*x>ub6kJ;2UCti3RnFyVgOaUC)!6M_~CZC#cZR_T05@GKGx-(O|!mf;VkYQ$a08;bPwH}"
-    "STq;!$ihXEo8q~zwmc6W&y2PkIiEpkkEHGZ*{)sE@yLJ5^dp}rgd|Mn*G4NP@c+CMg3<mZ*Um>g^khKLO9QodaO)NB6l;x27ZH9@"
-    "BOIp?s%GeIfUvAR72qSoX)1lX9tx|(9Iu}+<GE*hHg=o778bUpNy192g%ikpvu?iz;h7I!j6WJ7sl@!Tg}^(DWZ}MC)G@04>YqUv"
-    "_JN)`c^R&7Lkb;Se^9QkgUA%{Q$Bwba!L(-<RHyo-{~Y2Qn>6f%CA=vjV7pk+f4T$hYs5UK<6WHWJjsIWe00jTvo;~G*OsCMMV<^"
-    "qBsJN6ejauM5*Sm5x@CC;EYOwvDA78#eCBSvvG%`EKA4G>}_0+soFDbVt=<~2{re!Gw+W*$w!g&(>`)td=VdBCnnMB*2}_+<qpkw"
-    "hg9VeVD`_*EmZfe=~6eVl4`in5QeMU@FQTK#=h^afmql3CyjQGP#A99H@RGBfXP{PUG2LvWHak4B6OgR{`R`1%^{7lJJ@`@kTEAw"
-    "tXFt$_6cy!G>-SF81%44@&hND5^lOa$#>GKw%&z374qWP8(@P}2e9<#ub~;>>>2yNTAK|l*$`kOyL!-5Ei+{3++-Oee3zu!hySFk"
-    "r01hps)64+2VG4&`Plz96H64uzJ9-b1WqQn_7Ic+&|!}f$V8cHr;mmqUgO7SbzX{~ijh=nHAwJeK~3<<A{n@sTI3{^dPlG5dR!;x"
-    "AtA5qxP)6*B=cce)ZVO{1=d~kBI1<%B#qQ;;tkH~R($B3p90#94-73~MlYH7k8wXh%M;xs%-PYsF~byipVa0{GFU3LAVFB&!YSs2"
-    "_*nZ4rFz4r+Q~Zqzy$!;v$u-56*<Eg{DBX|#ZS7}tV;6|f+fWlEuOd&t}2rqBxWD6dApRtgZzzdo1U$7s40KR+S60bMSDL(D~^;M"
-    "W6~_T(@Ev-=^o4BrW8;Jaop3pyF!Y8%fm8CTWnm`eZg+nR{>}%%Hok~mgw9=6TdW1I-g2p%ROlmyf-ALJ}DFF-pZiB{8IuqoF3K2"
-    "7Mr{sfvj6|1}0D>(z~D8`AVodf+UgXn6YURBzjYN<u1wSn+$C-VbAa^@QNfng;%a3hExOr@fD`wvzpdD(+=@Z60ezC+29twpX+QO"
-    "Gf$sYm)g<{g8*Ch*f3xG6rOIu`vSAm_!3vbTP<N{b4!A!do*NP^?sovmg9nq`WJ;5Xd(Y5rI{jK&f|!D{}|kCpcwfDJShlwyO3z9"
-    "N~FnYM)A`?r4!c)9vpaM{9HUOT3R5WDA0dpyONzWT@X$Qc!rLBavr<j%7%+PHbj*e`&y-dv~Ws)(7$|4b-z`zeAMu#d$#W8sZ;Vm"
-    "Nqzg)458;%uOe3~&)<_Dy=!S)F$4<WR^Gb<b0d|gH;Nu}=fHb%Ebi7L#(?%!ohr6#ut8cA=;CT_V*nn;Wy3-&l^#5jyu}r+`)#>^"
-    "IiJ|<9r4c?W21cnGJILinHF*As1Zfb)doGIZ`$cY7_g&y@FCX7C&|O}{STyVwx^2Jx&5tG(b!?<lApLN+!SzpSYnNDJ__Z;r4&T@"
-    "0-%Y0mzzYK1zEdOv><y7Mrx57_)8N{y@a02BoOuD@7yQMuLWW!`~*wcnaXYwzf1J?cfWf_TTCSG9|a`Ob_W}j$)4PL{#$mcI$izB"
-    "1fPz)h`S;LMs4edm=YQ2ty0AJ)J+Dmau)fTcNj|5o4d)4w=LM5-u21>&)&V+WfcB=<`D~?7O6+>QZp)>+R+XIO{-4-GIs5OP2F!X"
-    ")%12y3npCCf=gk#tLyq%llVGL-@o$!Iffe}iwo2J^ew~$m{f{|V7`WzF=XOO^C@s3pDSMTr>=oCMAGE0$sBDw#8+W>y~h2|P(jwA"
-    "5S6q4hSwgMafD$QOU4FqHE)1MTzk2$Z7SG^ayJ-)(Y|aL)4iiI@RHD%lILqP4DW+_*}i#(FxY;0%m))b;DU3mN!z0+OvRXn;yR{!"
-    "4o61Wo)y3+%e=w~qgtgG``_i-CwY%2ir)uVWvTr>EMR>{D2%VV^_N)"
+import argparse
+import datetime
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+from . import core, ui
+from .ui import (
+    BLUE, BOLD, CYAN, DIM, GREEN, MAGENTA, ORANGE, RED, RESET, SLATE, WHITE, YELLOW,
+    badge, box_bottom, box_cols, box_row, box_sep, box_split_sep, box_top,
+    clear_screen, pause,
 )
 
-def _boot():
-    _k = _h.pbkdf2_hmac("sha256", _A + b"Script by Terousd" + _B, _S, 20000, dklen=32)
-    if not _m.compare_digest(_m.new(_k, _S + _P, _h.sha256).digest(), _M):
-        _s.stderr.write("Integrity check failed: unauthorized modification.\n")
-        _s.exit(1)
-    _ks = bytearray()
-    _i = 0
-    while len(_ks) < len(_P):
-        _ks.extend(_h.sha256(_k + _i.to_bytes(4, "big")).digest())
-        _i += 1
-    _src = _z.decompress(bytes(_x ^ _y for _x, _y in zip(_P, _ks[:len(_P)]))).decode("utf-8")
-    if "Terousd" not in _src or "https://t.me/about_terousd" not in _src:
-        _s.stderr.write("Integrity check failed: missing attribution.\n")
-        _s.exit(1)
-    exec(compile(_src, "<slowdns_menu.cli>", "exec"), globals())
 
-_boot()
-del _boot, _S, _A, _B, _M, _P
+def pick_user(users, prompt="Select user number or username: "):
+    if not users:
+        print(f"\n{YELLOW}No users available.{RESET}")
+        return None
+    ui.print_users_table(users)
+    choice = input(f"\n  {CYAN}▸{RESET} {prompt}").strip()
+    if not choice:
+        return None
+    if choice.isdigit() and 1 <= int(choice) <= len(users):
+        return int(choice) - 1
+    for idx, u in enumerate(users):
+        if u["username"].lower() == choice.lower():
+            return idx
+    print(f"{RED}User not found.{RESET}")
+    return None
+
+
+def action_create_user():
+    print(f"\n{BOLD}{GREEN}--- Create New User ---{RESET}")
+    raw_u = input("Username (2-32 letters/numbers/-/_): ").strip()
+    try:
+        username = core.validate_username(raw_u)
+    except ValueError as e:
+        print(f"{RED}{e}{RESET}")
+        return
+    if any(u["username"].lower() == username.lower() for u in core.load_users()):
+        print(f"{RED}User '{username}' already exists.{RESET}")
+        return
+
+    print("\nProtocol: 1) Both VLESS + VMess (Recommended)  2) VLESS only  3) VMess only")
+    p_map = {"1": "both", "2": "vless", "3": "vmess"}
+    p_ch = input("Choose [1-3] (default 1): ").strip() or "1"
+    if p_ch not in p_map:
+        print(f"{RED}Invalid protocol choice.{RESET}")
+        return
+    days_s = input("Valid for how many days? (0 = unlimited, default 30): ").strip()
+    try:
+        days = 30 if days_s == "" else int(days_s)
+        if days < 0:
+            raise ValueError()
+    except ValueError:
+        print(f"{RED}Invalid number of days.{RESET}")
+        return
+    q_s = input("Data quota in GB? (0 = unlimited, default 0): ").strip()
+    try:
+        quota_gb = 0.0 if q_s == "" else float(q_s)
+        if quota_gb < 0:
+            raise ValueError()
+    except ValueError:
+        print(f"{RED}Invalid quota value.{RESET}")
+        return
+
+    raw_uid = input("Custom UUID or text (e.g. name / @handle, Enter for random): ").strip()
+    resolved_uid, uid_note = core.resolve_custom_uuid(raw_uid)
+    if uid_note:
+        print(f"{YELLOW}{uid_note}{RESET}")
+
+    today = datetime.date.today()
+    expires = "unlimited" if days == 0 else (today + datetime.timedelta(days=days)).isoformat()
+    user = core.normalize_user({
+        "username": username, "uuid": resolved_uid, "protocol": p_map[p_ch],
+        "created": today.isoformat(), "expires": expires, "enabled": True,
+        "quota_gb": quota_gb, "used_bytes": 0, "disable_reason": "",
+    })
+    try:
+        with core.state_lock():
+            cfg, users = core.load_config(), core.load_users()
+            if any(u["username"].lower() == username.lower() for u in users):
+                print(f"{RED}User '{username}' already exists.{RESET}")
+                return
+            users.append(user)
+            core.sync_xray(cfg, users, restart=True)
+            core.save_json_atomic(core.USERS_FILE, users)
+        ui.print_user_config(cfg, user)
+    except Exception as e:
+        print(f"{RED}Error creating user: {e}{RESET}")
+
+
+def action_show_user():
+    cfg, users = core.load_config(), core.load_users()
+    idx = pick_user(users, "Enter user number or username to view config: ")
+    if idx is None:
+        return
+    qr = input("Show QR code too? [y/N]: ").strip().lower() == "y"
+    ui.print_user_config(cfg, users[idx], show_qr=qr)
+
+
+def action_manage_user():
+    users = core.load_users()
+    idx = pick_user(users, "Enter user number or username to manage: ")
+    if idx is None:
+        return
+    u = users[idx]
+    st_lbl = f"{GREEN}ENABLED{RESET}" if u.get("enabled", True) else f"{RED}DISABLED{RESET}"
+    print()
+    print(box_top(f"MANAGE USER: {u['username']}", color=BLUE))
+    print(box_row(f"  {badge(1, GREEN)} {WHITE}Renew / Extend Expiry      {RESET} {YELLOW}[{u['expires']}]{RESET}", color=BLUE))
+    print(box_row(f"  {badge(2, YELLOW)} {WHITE}Toggle Enable / Disable    {RESET} [{st_lbl}]", color=BLUE))
+    print(box_row(f"  {badge(3, CYAN)} {WHITE}Set Data Quota (GB)        {RESET} {CYAN}[{core.format_quota(u.get('quota_gb', 0))}]{RESET}", color=BLUE))
+    print(box_row(f"  {badge(4, ORANGE)} {WHITE}Reset Traffic Counter to 0 {RESET} {SLATE}[{core.format_bytes(u.get('used_bytes', 0))}]{RESET}", color=BLUE))
+    print(box_row(f"  {badge(5, MAGENTA)} {WHITE}Change Protocol            {RESET} {MAGENTA}[{u.get('protocol', 'both').upper()}]{RESET}", color=BLUE))
+    print(box_row(f"  {badge(6, RED)} {RED}Change / Custom UUID{RESET}        {SLATE}(breaks old links){RESET}", color=BLUE))
+    print(box_row(f"  {badge(0, SLATE)} {WHITE}Back{RESET}", color=BLUE))
+    print(box_bottom(color=BLUE))
+    ch = input(f"  {BLUE}▸{RESET} {BOLD}Select option [0-6]:{RESET} ").strip()
+
+    if ch == "1":
+        try:
+            days = int(input("Add how many days? (0 = unlimited): ").strip())
+            if days < 0:
+                raise ValueError()
+        except ValueError:
+            print(f"{RED}Invalid days.{RESET}")
+            return
+        today = datetime.date.today()
+        if days == 0:
+            u["expires"] = "unlimited"
+        else:
+            base = today
+            if u.get("expires") not in (None, "", "unlimited"):
+                try:
+                    p = datetime.date.fromisoformat(u["expires"])
+                    if p > today:
+                        base = p
+                except ValueError:
+                    pass
+            u["expires"] = (base + datetime.timedelta(days=days)).isoformat()
+        u["enabled"] = True
+        if u.get("disable_reason") == "expired":
+            u["disable_reason"] = ""
+    elif ch == "2":
+        u["enabled"] = not bool(u.get("enabled", True))
+        u["disable_reason"] = "" if u["enabled"] else "manual"
+    elif ch == "3":
+        try:
+            q = float(input("New quota in GB (0 = unlimited): ").strip())
+            if q < 0:
+                raise ValueError()
+        except ValueError:
+            print(f"{RED}Invalid quota.{RESET}")
+            return
+        u["quota_gb"] = q
+        if not core.is_user_over_quota(u) and u.get("disable_reason") == "quota":
+            u["enabled"] = True
+            u["disable_reason"] = ""
+    elif ch == "4":
+        u["used_bytes"] = 0
+        if u.get("disable_reason") == "quota":
+            u["enabled"] = True
+            u["disable_reason"] = ""
+    elif ch == "5":
+        pmap = {"1": "both", "2": "vless", "3": "vmess"}
+        pc = input("1) Both  2) VLESS  3) VMess: ").strip()
+        if pc not in pmap:
+            print(f"{RED}Invalid protocol.{RESET}")
+            return
+        u["protocol"] = pmap[pc]
+    elif ch == "6":
+        raw_uid = input(f"{YELLOW}Enter custom UUID/text (or press Enter for random, 'c' to cancel): {RESET}").strip()
+        if raw_uid.lower() == "c":
+            return
+        resolved_uid, uid_note = core.resolve_custom_uuid(raw_uid)
+        if uid_note:
+            print(f"{YELLOW}{uid_note}{RESET}")
+        u["uuid"] = resolved_uid
+    else:
+        return
+
+    try:
+        with core.state_lock():
+            cfg, fresh = core.load_config(), core.load_users()
+            for i, fu in enumerate(fresh):
+                if fu["username"] == u["username"]:
+                    if ch != "4":
+                        u["used_bytes"] = fu.get("used_bytes", u.get("used_bytes", 0))
+                    fresh[i] = u
+                    break
+            flush = ch != "4"
+            if ch == "4" and core.is_service_active("xray"):
+                core.query_xray_user_stats(cfg, reset=True)
+            core.sync_xray(cfg, fresh, restart=True, flush_stats=flush)
+            core.save_json_atomic(core.USERS_FILE, fresh)
+        print(f"{GREEN}Updated user '{u['username']}' successfully.{RESET}")
+        if ch in ("5", "6"):
+            ui.print_user_config(cfg, u)
+    except Exception as e:
+        print(f"{RED}Error updating user: {e}{RESET}")
+
+
+def action_delete_user():
+    users = core.load_users()
+    idx = pick_user(users, "Enter user number or username to delete: ")
+    if idx is None:
+        return
+    target = users[idx]
+    if input(f"{YELLOW}Delete user '{target['username']}' permanently? [y/N]: {RESET}").strip().lower() != "y":
+        print("Cancelled.")
+        return
+    try:
+        with core.state_lock():
+            cfg = core.load_config()
+            rem = [u for u in core.load_users() if u["username"].lower() != target["username"].lower()]
+            core.sync_xray(cfg, rem, restart=True)
+            core.save_json_atomic(core.USERS_FILE, rem)
+        print(f"{GREEN}Deleted user '{target['username']}'.{RESET}")
+    except Exception as e:
+        print(f"{RED}Error deleting user: {e}{RESET}")
+
+
+def action_port_manager():
+    while True:
+        cfg = core.load_config()
+        ui.print_ports_table(cfg)
+        bind_tag = f"{YELLOW}PUBLIC 0.0.0.0{RESET}" if cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0" else f"{GREEN}LOCAL-ONLY 127.0.0.1{RESET}"
+        print(box_top("PORT MANAGER OPTIONS", color=YELLOW))
+        print(box_row(f"  {badge(1, CYAN)} {WHITE}Change SlowDNS Port (UDP){RESET}            {YELLOW}[{cfg['slowdns_port']}]{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(2, CYAN)} {WHITE}Change V2Ray / Xray Main Port (TCP){RESET}  {YELLOW}[{cfg['v2ray_port']}]{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(3, BLUE)} {WHITE}Change VLESS WS Internal Port (TCP){RESET}  {SLATE}[{cfg['vless_ws_port']}]{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(4, BLUE)} {WHITE}Change VMess WS Internal Port (TCP){RESET}  {SLATE}[{cfg['vmess_ws_port']}]{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(5, BLUE)} {WHITE}Change VMess TCP Internal Port (TCP){RESET} {SLATE}[{cfg['vmess_tcp_port']}]{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(6, BLUE)} {WHITE}Change Xray Stats API Port (TCP){RESET}     {SLATE}[{cfg['api_port']}]{RESET}", color=YELLOW))
+        print(box_sep(color=YELLOW))
+        print(box_row(f"  {badge(7, GREEN)} {WHITE}Toggle UDP 53 → SlowDNS Port iptables Redirect{RESET}", color=YELLOW))
+        print(box_row(f"  {badge(8, MAGENTA)} {WHITE}Toggle V2Ray Bind (Public ↔ SlowDNS-Only){RESET} [{bind_tag}]", color=YELLOW))
+        print(box_row(f"  {badge(9, ORANGE)} {WHITE}Reset All Ports to Defaults (53, 80, 10001-10003, 10085){RESET}", color=YELLOW))
+        print(box_row(f"  {badge(10, CYAN)} {WHITE}Show All System Listening Ports (ss -tulnp){RESET}", color=YELLOW))
+        print(box_row(f"  {badge(0, RED)} {WHITE}Back to Main Menu{RESET}", color=YELLOW))
+        print(box_bottom(color=YELLOW))
+        choice = input(f"  {YELLOW}▸{RESET} {BOLD}Select option [0-10]:{RESET} ").strip()
+        if choice in ("0", ""):
+            break
+        elif choice in ("1", "2", "3", "4", "5", "6"):
+            key, label, proto, bind, desc = core.PORT_FIELDS[int(choice) - 1]
+            cur_p = int(cfg[key])
+            print(f"\n{BOLD}{YELLOW}Change {label} ({proto.upper()}, {bind}){RESET}\n{DIM}{desc}{RESET}")
+            raw = input(f"New port [1-65535] (current {cur_p}, blank to cancel): ").strip()
+            if not raw:
+                continue
+            try:
+                np = core.validate_port_number(raw)
+                redir = None
+                if key == "slowdns_port" and np != 53:
+                    redir = input(f"Auto-redirect UDP 53 -> {np} via iptables? [Y/n]: ").strip().lower() != "n"
+                _, _, chg = core.apply_port_changes({key: np}, udp53_redirect=redir)
+                print(f"{GREEN}Updated {label}: {cur_p} -> {np}.{RESET}" if chg else f"{YELLOW}Port unchanged.{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif choice == "7":
+            if int(cfg["slowdns_port"]) == 53:
+                print(f"{YELLOW}SlowDNS is already on UDP 53; redirect is only for non-53 ports.{RESET}")
+            else:
+                try:
+                    ns = not bool(cfg.get("udp53_redirect", False))
+                    core.apply_port_changes({}, udp53_redirect=ns)
+                    print(f"{GREEN}UDP 53 Redirect {'ENABLED' if ns else 'DISABLED'}.{RESET}")
+                except Exception as e:
+                    print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif choice == "8":
+            nb = "127.0.0.1" if cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0" else "0.0.0.0"
+            try:
+                core.apply_port_changes({}, v2ray_bind=nb)
+                print(f"{GREEN}V2Ray bind switched to {nb}.{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif choice == "9":
+            if input(f"{YELLOW}Reset all ports to defaults? [y/N]: {RESET}").strip().lower() == "y":
+                try:
+                    core.apply_port_changes({f[0]: core.DEFAULT_CONFIG[f[0]] for f in core.PORT_FIELDS}, udp53_redirect=False)
+                    print(f"{GREEN}All ports reset to defaults.{RESET}")
+                except Exception as e:
+                    print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif choice == "10":
+            print(subprocess.run(["ss", "-tulnp"], capture_output=True, text=True).stdout.strip())
+            pause()
+
+
+def action_slowdns_settings():
+    while True:
+        cfg = core.load_config()
+        exp_m = f"{GREEN}Auto-Disable{RESET}" if cfg.get("auto_disable_expired", True) else f"{RED}Auto-Delete{RESET}"
+        sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
+        sd_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}" if (sd_mode == "qx" and os.path.isfile(core.QXDNSTT_BIN)) else f"{YELLOW}Standard (dnstt){RESET}"
+        print()
+        print(box_top("SLOWDNS & TRANSPORT SETTINGS", color=CYAN))
+        print(box_row(f"  {badge(1, CYAN)} {WHITE}Change NS Domain        {RESET} {YELLOW}{cfg['ns_domain']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(2, CYAN)} {WHITE}Change A / Host Domain  {RESET} {YELLOW}{cfg['a_domain']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(3, CYAN)} {WHITE}Change / Auto-Detect IP {RESET} {YELLOW}{cfg['server_ip']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(4, MAGENTA)} {WHITE}Tune SlowDNS MTU        {RESET} {MAGENTA}{cfg['dns_mtu']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(5, BLUE)} {WHITE}Change VLESS WS Path    {RESET} {CYAN}{cfg['vless_ws_path']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(6, BLUE)} {WHITE}Change VMess WS Path    {RESET} {CYAN}{cfg['vmess_ws_path']}{RESET}", color=CYAN))
+        print(box_row(f"  {badge(7, GREEN)} {WHITE}Expiry Policy Mode      {RESET} {exp_m}", color=CYAN))
+        print(box_row(f"  {badge(8, GREEN)} {WHITE}SlowDNS Handshake Mode  {RESET} {sd_lbl}", color=CYAN))
+        print(box_row(f"  {badge(9, YELLOW)} {WHITE}Rotate QX Lock Key      {RESET} {SLATE}(cuts off old QXA1 configs){RESET}", color=CYAN))
+        print(box_sep(color=CYAN))
+        print(box_row(f"  {badge(10, RED)} {RED}Regenerate SlowDNS Keypair{RESET} {SLATE}(breaks existing client keys){RESET}", color=CYAN))
+        print(box_row(f"  {badge(0, SLATE)} {WHITE}Back to Main Menu{RESET}", color=CYAN))
+        print(box_bottom(color=CYAN))
+        ch = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-10]:{RESET} ").strip()
+        if ch in ("0", ""):
+            break
+        elif ch == "1":
+            ns = input("New NS Domain: ").strip()
+            if not ns or " " in ns or "." not in ns:
+                print(f"{RED}Invalid domain.{RESET}")
+            else:
+                ok_dns, info_dns = core.verify_slowdns_dns(ns, cfg.get("server_ip", ""))
+                proceed = True
+                resolved_a = info_dns if ok_dns and info_dns else cfg.get("a_domain", "")
+                if not ok_dns:
+                    print(f"{RED}{info_dns}{RESET}")
+                    proceed = input("Save this NS Domain anyway? [y/N]: ").strip().lower() == "y"
+                if proceed:
+                    with core.state_lock():
+                        old = core.load_config()
+                        nc = dict(old, ns_domain=ns, a_domain=resolved_a or old.get("a_domain", ""))
+                        try:
+                            core.update_dnstt_service(nc, restart=True)
+                            time.sleep(0.5)
+                            if not core.is_service_active("dnstt-server"):
+                                raise RuntimeError("dnstt-server failed to start")
+                            core.save_json_atomic(core.CONFIG_FILE, nc, mode=0o644)
+                            print(f"{GREEN}NS Domain updated to {ns}.{RESET}")
+                        except Exception as e:
+                            core.update_dnstt_service(old, restart=True)
+                            print(f"{RED}Failed ({e}); rolled back.{RESET}")
+            pause()
+        elif ch == "2":
+            na = input("New Host / A Domain: ").strip()
+            if na and " " not in na:
+                with core.state_lock():
+                    c = core.load_config()
+                    c["a_domain"] = na
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                print(f"{GREEN}Host/A Domain updated to {na}.{RESET}")
+            else:
+                print(f"{RED}Invalid host/domain.{RESET}")
+            pause()
+        elif ch == "3":
+            det = core.detect_public_ip()
+            nip = input(f"New Server IP (Enter for {det}): ").strip() or det
+            if nip and re.match(r"^[0-9a-fA-F.:]+$", nip):
+                with core.state_lock():
+                    c = core.load_config()
+                    c["server_ip"] = nip
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                print(f"{GREEN}Server IP updated to {nip}.{RESET}")
+            else:
+                print(f"{RED}Invalid IP.{RESET}")
+            pause()
+        elif ch == "4":
+            print("  Presets: 512 (strict ISPs), 900, 1100 (Normal), 1200 (Fast), 1232 (Super Fast)")
+            try:
+                mtu = int(input(f"New MTU [512-1400] (current {cfg['dns_mtu']}): ").strip())
+                if not (512 <= mtu <= 1400):
+                    raise ValueError("MTU must be 512-1400.")
+            except ValueError as e:
+                print(f"{RED}{e}{RESET}")
+                pause()
+                continue
+            with core.state_lock():
+                old = core.load_config()
+                nc = dict(old, dns_mtu=mtu)
+                try:
+                    core.update_dnstt_service(nc, restart=True)
+                    time.sleep(0.5)
+                    if not core.is_service_active("dnstt-server"):
+                        raise RuntimeError("dnstt-server failed to start")
+                    core.save_json_atomic(core.CONFIG_FILE, nc, mode=0o644)
+                    print(f"{GREEN}SlowDNS MTU updated to {mtu}.{RESET}")
+                except Exception as e:
+                    core.update_dnstt_service(old, restart=True)
+                    print(f"{RED}Failed ({e}); rolled back to {old['dns_mtu']}.{RESET}")
+            pause()
+        elif ch in ("5", "6"):
+            k = "vless_ws_path" if ch == "5" else "vmess_ws_path"
+            ok = "vmess_ws_path" if ch == "5" else "vless_ws_path"
+            rp = input(f"New path starting with '/' (current {cfg[k]}): ").strip()
+            if not rp.startswith("/") or " " in rp or len(rp) < 2 or rp == cfg[ok]:
+                print(f"{RED}Invalid or duplicate WS path.{RESET}")
+            else:
+                try:
+                    with core.state_lock():
+                        c, u = core.load_config(), core.load_users()
+                        c[k] = rp
+                        core.sync_xray(c, u, restart=True)
+                        core.save_json_atomic(core.USERS_FILE, u)
+                        core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                    print(f"{GREEN}Updated {k} to {rp}.{RESET}")
+                except Exception as e:
+                    print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif ch == "7":
+            with core.state_lock():
+                c = core.load_config()
+                c["auto_disable_expired"] = not bool(c.get("auto_disable_expired", True))
+                core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+            print(f"{GREEN}Expiry mode updated.{RESET}")
+            pause()
+        elif ch == "8":
+            if not os.path.isfile(core.QXDNSTT_BIN):
+                print(f"{RED}qxdnstt-server binary not installed at {core.QXDNSTT_BIN}.{RESET}")
+            else:
+                with core.state_lock():
+                    c = core.load_config()
+                    cur = str(c.get("slowdns_mode", "qx") or "qx").strip().lower()
+                    nxt = "standard" if cur == "qx" else "qx"
+                    c["slowdns_mode"] = nxt
+                    core.update_dnstt_service(c, restart=True)
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                lbl = "QYRIX-Only (QXA1)" if nxt == "qx" else "Standard (dnstt)"
+                print(f"{GREEN}SlowDNS mode switched to {lbl}.{RESET}")
+                if nxt == "qx":
+                    print(f"{YELLOW}QX Lock Key: {core.get_qxkey()}{RESET}")
+            pause()
+        elif ch == "9":
+            if input(f"{YELLOW}Rotate QX Lock Key? Old QXA1 configs will stop working. [y/N]: {RESET}").strip().lower() == "y":
+                with core.state_lock():
+                    new_k = core.rotate_qxkey()
+                    c = core.load_config()
+                    core.update_dnstt_service(c, restart=True)
+                print(f"{GREEN}New QX Lock Key: {new_k}{RESET}")
+            pause()
+        elif ch == "10":
+            if input(f"{RED}Regenerate SlowDNS keys? [y/N]: {RESET}").strip().lower() == "y":
+                with core.state_lock():
+                    gen_bin = core.QXDNSTT_BIN if os.path.isfile(core.QXDNSTT_BIN) else core.DNSTT_BIN
+                    cmd = [gen_bin, "-gen-key", "-privkey-file", core.PRIVKEY_FILE, "-pubkey-file", core.PUBKEY_FILE]
+                    if gen_bin == core.QXDNSTT_BIN:
+                        cmd += ["-qxkey-file", core.QXKEY_FILE]
+                    subprocess.run(cmd, check=True)
+                    os.chmod(core.PRIVKEY_FILE, 0o600)
+                    os.chmod(core.PUBKEY_FILE, 0o644)
+                    core.ensure_dnstt_user_and_perms()
+                    subprocess.run([core.find_bin("systemctl"), "restart", "dnstt-server"], check=True)
+                print(f"{GREEN}New Public Key: {core.get_pubkey()}{RESET}")
+                if os.path.isfile(core.QXKEY_FILE):
+                    print(f"{GREEN}New QX Lock Key: {core.get_qxkey()}{RESET}")
+            pause()
+
+
+def action_performance_boost():
+    while True:
+        cfg = core.load_config()
+        cur = cfg.get("tweak_profile", "normal")
+        ui.print_boost_status()
+        print(box_top("CHOOSE PERFORMANCE PROFILE", color=MAGENTA))
+        cols = {"normal": GREEN, "fast": YELLOW, "superfast": MAGENTA}
+        short = {
+            "normal": "MTU 1100 │ 16MB buf │ Nice 0   (Balanced)",
+            "fast": "MTU 1200 │ 25MB buf │ Nice -5  (High Speed)",
+            "superfast": "MTU 1232 │ 32MB buf │ Nice -10 (Max Boost)",
+        }
+        for i, key in enumerate(("normal", "fast", "superfast"), 1):
+            p = core.TWEAK_PROFILES[key]
+            mark = f" {GREEN}● ACTIVE{RESET}" if key == cur else ""
+            print(box_row(f"  {badge(i, cols[key])} {BOLD}{cols[key]}{p['label']:<10}{RESET} {SLATE}{short[key]}{RESET}{mark}", color=MAGENTA))
+        print(box_sep(color=MAGENTA))
+        print(box_row(f"  {badge(4, CYAN)} {WHITE}Clear RAM Cache Now (sync + drop_caches){RESET}", color=MAGENTA))
+        print(box_row(f"  {badge(0, RED)} {WHITE}Back to Main Menu{RESET}", color=MAGENTA))
+        print(box_bottom(color=MAGENTA))
+        ch = input(f"  {MAGENTA}▸{RESET} {BOLD}Select profile [0-4]:{RESET} ").strip()
+        if ch in ("0", ""):
+            break
+        elif ch in ("1", "2", "3"):
+            key = ("normal", "fast", "superfast")[int(ch) - 1]
+            t_mtu = core.TWEAK_PROFILES[key]["dns_mtu"]
+            keep = False
+            if int(cfg["dns_mtu"]) != t_mtu:
+                keep = input(f"  Update SlowDNS MTU {cfg['dns_mtu']} -> {t_mtu}? [Y/n]: ").strip().lower() == "n"
+            try:
+                prof, cnt = core.apply_tweak_profile(key, keep_mtu=keep)
+                print(f"{GREEN}Applied '{prof['label']}' ({cnt} kernel params, MTU={core.load_config()['dns_mtu']}).{RESET}")
+            except Exception as e:
+                print(f"{RED}Failed: {e}{RESET}")
+            pause()
+        elif ch == "4":
+            try:
+                subprocess.run(["sync"], check=True)
+                open("/proc/sys/vm/drop_caches", "w").write("3\n")
+                print(f"{GREEN}RAM caches cleared. {core.get_mem_summary()}{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+
+
+def action_auto_reboot():
+    while True:
+        cfg = core.load_config()
+        ar = cfg["auto_reboot"]
+        tz = core.get_server_timezone()
+        now_s = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        m_lbl = f"{CYAN}Soft Restart (Xray + SlowDNS){RESET}" if ar.get("soft_only") else f"{ORANGE}Full VPS Reboot (stats flushed){RESET}"
+        print()
+        print(box_top("AUTO REBOOT SYSTEM", color=ORANGE))
+        print(box_row(f"  {SLATE}Status      {RESET} {ui.format_autoreboot_summary(cfg)}", color=ORANGE))
+        print(box_row(f"  {SLATE}Server Time {RESET} {WHITE}{now_s}{RESET} {CYAN}({tz}){RESET}", color=ORANGE))
+        print(box_row(f"  {SLATE}Reboot Type {RESET} {m_lbl}", color=ORANGE))
+        print(box_sep(color=ORANGE))
+        print(box_row(f"  {badge(1, GREEN)} {WHITE}Enable Daily Auto Reboot (e.g. 04:00){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(2, GREEN)} {WHITE}Enable Every N Hours Auto Reboot (1/2/3/4/6/8/12/24h){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(3, GREEN)} {WHITE}Enable Weekly Auto Reboot (day + time){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(4, YELLOW)} {WHITE}Toggle Reboot Type (Full VPS ↔ Soft Service Restart){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(5, RED)} {WHITE}Disable Auto Reboot{RESET}", color=ORANGE))
+        print(box_sep(color=ORANGE))
+        print(box_row(f"  {badge(6, CYAN)} {WHITE}Change Server Timezone (Asia/Dhaka / Etc/UTC){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(7, BLUE)} {WHITE}View Auto Reboot Log{RESET}", color=ORANGE))
+        print(box_row(f"  {badge(8, RED)} {BOLD}{RED}Reboot VPS Now{RESET} {SLATE}(flushes traffic stats first){RESET}", color=ORANGE))
+        print(box_row(f"  {badge(0, SLATE)} {WHITE}Back to Main Menu{RESET}", color=ORANGE))
+        print(box_bottom(color=ORANGE))
+        ch = input(f"  {ORANGE}▸{RESET} {BOLD}Select option [0-8]:{RESET} ").strip()
+        if ch in ("0", ""):
+            break
+        elif ch == "1":
+            try:
+                hh, mm = core.parse_hhmm(input("Daily reboot time HH:MM [04:00]: ").strip() or "04:00")
+                with core.state_lock():
+                    c = core.load_config()
+                    c["auto_reboot"].update({"enabled": True, "mode": "daily", "hour": hh, "minute": mm})
+                    core.write_autoreboot_cron(c)
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                print(f"{GREEN}Scheduled daily at {hh:02d}:{mm:02d} ({tz}).{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif ch == "2":
+            try:
+                ih = int(input(f"Every how many hours? {core.VALID_INTERVAL_HOURS}: ").strip())
+                if ih not in core.VALID_INTERVAL_HOURS:
+                    raise ValueError(f"Choose one of {core.VALID_INTERVAL_HOURS}.")
+                with core.state_lock():
+                    c = core.load_config()
+                    c["auto_reboot"].update({"enabled": True, "mode": "interval", "interval_hours": ih})
+                    core.write_autoreboot_cron(c)
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                print(f"{GREEN}Scheduled every {ih} hour(s).{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif ch == "3":
+            try:
+                wd = int(input("Day [0=Sun..6=Sat, default 0]: ").strip() or "0")
+                if not (0 <= wd <= 6):
+                    raise ValueError("Day must be 0-6.")
+                hh, mm = core.parse_hhmm(input("Time HH:MM [04:00]: ").strip() or "04:00")
+                with core.state_lock():
+                    c = core.load_config()
+                    c["auto_reboot"].update({"enabled": True, "mode": "weekly", "weekday": wd, "hour": hh, "minute": mm})
+                    core.write_autoreboot_cron(c)
+                    core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+                print(f"{GREEN}Scheduled every {core.WEEKDAYS[wd]} at {hh:02d}:{mm:02d}.{RESET}")
+            except Exception as e:
+                print(f"{RED}Error: {e}{RESET}")
+            pause()
+        elif ch == "4":
+            with core.state_lock():
+                c = core.load_config()
+                c["auto_reboot"]["soft_only"] = not bool(c["auto_reboot"].get("soft_only", False))
+                if c["auto_reboot"].get("enabled"):
+                    core.write_autoreboot_cron(c)
+                core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+            print(f"{GREEN}Auto-reboot type toggled.{RESET}")
+            pause()
+        elif ch == "5":
+            with core.state_lock():
+                c = core.load_config()
+                c["auto_reboot"]["enabled"] = False
+                core.write_autoreboot_cron(c)
+                core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+            print(f"{YELLOW}Auto-reboot disabled.{RESET}")
+            pause()
+        elif ch == "6":
+            ntz = input(f"Timezone (Asia/Dhaka, Etc/UTC; current {tz}): ").strip()
+            if ntz and shutil.which("timedatectl"):
+                r = subprocess.run(["timedatectl", "set-timezone", ntz], capture_output=True, text=True)
+                if r.returncode == 0:
+                    subprocess.run([core.find_bin("systemctl"), "restart", "cron"], capture_output=True)
+                    print(f"{GREEN}Timezone set to {ntz}.{RESET}")
+                else:
+                    print(f"{RED}{r.stderr.strip()}{RESET}")
+            pause()
+        elif ch == "7":
+            print(open(core.AUTOREBOOT_LOG).read()[-2000:] if os.path.exists(core.AUTOREBOOT_LOG) else f"{YELLOW}No log entries yet.{RESET}")
+            pause()
+        elif ch == "8":
+            if input(f"{RED}Flush stats and reboot VPS now? [y/N]: {RESET}").strip().lower() == "y":
+                core.enforce_users(quiet=True)
+                open(core.AUTOREBOOT_LOG, "a").write(f"{datetime.datetime.now().isoformat(timespec='seconds')} [manual-reboot]\n")
+                subprocess.run([core.find_bin("reboot", ("/usr/sbin/reboot", "/sbin/reboot"))])
+                sys.exit(0)
+            pause()
+
+
+def action_monitor_and_logs():
+    while True:
+        ui.print_server_info()
+        print(box_top("LOGS & SYSTEM MONITOR", color=BLUE))
+        print(box_row(f"  {badge(1, CYAN)} {WHITE}View Xray Recent Logs (last 40 lines){RESET}", color=BLUE))
+        print(box_row(f"  {badge(2, CYAN)} {WHITE}View SlowDNS (dnstt) Recent Logs (last 40 lines){RESET}", color=BLUE))
+        print(box_row(f"  {badge(3, GREEN)} {WHITE}View UFW Firewall Rules & Fail2Ban SSH Status{RESET}", color=BLUE))
+        print(box_row(f"  {badge(4, YELLOW)} {WHITE}View System Resources (uptime, free, df){RESET}", color=BLUE))
+        print(box_row(f"  {badge(0, RED)} {WHITE}Back to Main Menu{RESET}", color=BLUE))
+        print(box_bottom(color=BLUE))
+        ch = input(f"  {BLUE}▸{RESET} {BOLD}Select option [0-4]:{RESET} ").strip()
+        if ch in ("0", ""):
+            break
+        elif ch == "1":
+            subprocess.run(["journalctl", "-u", "xray", "-n", "40", "--no-pager"])
+            pause()
+        elif ch == "2":
+            subprocess.run(["journalctl", "-u", "dnstt-server", "-n", "40", "--no-pager"])
+            pause()
+        elif ch == "3":
+            if shutil.which("ufw"):
+                subprocess.run(["ufw", "status", "numbered"])
+            if shutil.which("fail2ban-client"):
+                subprocess.run(["fail2ban-client", "status", "sshd"])
+            pause()
+        elif ch == "4":
+            subprocess.run(["uptime"])
+            subprocess.run(["free", "-h"])
+            subprocess.run(["df", "-h", "/"])
+            pause()
+
+
+def action_backup_restore():
+    while True:
+        os.makedirs(core.BACKUP_DIR, exist_ok=True)
+        archives = sorted([f for f in os.listdir(core.BACKUP_DIR) if f.endswith(".tar.gz")], reverse=True)
+        print()
+        print(box_top("BACKUP & RESTORE", color=GREEN))
+        print(box_row(f"  {SLATE}Directory:{RESET} {WHITE}{core.BACKUP_DIR}{RESET}   {SLATE}│{RESET}   {SLATE}Saved:{RESET} {BOLD}{GREEN}{len(archives)}{RESET}", color=GREEN))
+        print(box_sep(color=GREEN))
+        print(box_row(f"  {badge(1, GREEN)} {WHITE}Create New Backup (.tar.gz, chmod 600){RESET}", color=GREEN))
+        print(box_row(f"  {badge(2, YELLOW)} {WHITE}Restore From Existing Backup{RESET} {SLATE}({len(archives)} available){RESET}", color=GREEN))
+        print(box_row(f"  {badge(3, CYAN)} {WHITE}List Backups{RESET}", color=GREEN))
+        print(box_row(f"  {badge(0, RED)} {WHITE}Back to Main Menu{RESET}", color=GREEN))
+        print(box_bottom(color=GREEN))
+        ch = input(f"  {GREEN}▸{RESET} {BOLD}Select option [0-3]:{RESET} ").strip()
+        if ch in ("0", ""):
+            break
+        elif ch == "1":
+            try:
+                p = core.create_backup()
+                print(f"{GREEN}Backup created: {p} ({core.format_bytes(os.path.getsize(p))}){RESET}")
+            except Exception as e:
+                print(f"{RED}Backup failed: {e}{RESET}")
+            pause()
+        elif ch == "2":
+            if not archives:
+                print(f"{YELLOW}No backups found.{RESET}")
+                pause()
+                continue
+            for i, name in enumerate(archives, 1):
+                print(f"  {i}) {name}")
+            sel = input("Select number or full path (blank to cancel): ").strip()
+            if not sel:
+                continue
+            target = os.path.join(core.BACKUP_DIR, archives[int(sel) - 1]) if sel.isdigit() and 1 <= int(sel) <= len(archives) else sel
+            if input(f"{YELLOW}Restore from '{target}'? [y/N]: {RESET}").strip().lower() == "y":
+                try:
+                    core.restore_backup(target)
+                    print(f"{GREEN}Restored backup & restarted services.{RESET}")
+                except Exception as e:
+                    print(f"{RED}Restore failed: {e}{RESET}")
+            pause()
+        elif ch == "3":
+            for name in archives:
+                p = os.path.join(core.BACKUP_DIR, name)
+                print(f"  - {p} ({core.format_bytes(os.path.getsize(p))})")
+            if not archives:
+                print(f"{YELLOW}No backups found.{RESET}")
+            pause()
+
+
+def action_restart_services():
+    print(f"\n{YELLOW}Syncing config and restarting xray & dnstt-server...{RESET}")
+    try:
+        with core.state_lock():
+            cfg, users = core.load_config(), core.load_users()
+            core.sync_xray(cfg, users, restart=True)
+            core.save_json_atomic(core.USERS_FILE, users)
+            core.update_dnstt_service(cfg, restart=True)
+        ui.print_ports_table(cfg)
+    except Exception as e:
+        print(f"{RED}Warning: {e}{RESET}")
+
+
+def action_enforce_or_prune():
+    print()
+    print(box_top("QUOTA & EXPIRY ACTIONS", color=ORANGE))
+    print(box_row(f"  {badge(1, GREEN)} {WHITE}Flush Stats & Enforce Expiry/Quotas Now{RESET}", color=ORANGE))
+    print(box_row(f"  {badge(2, RED)} {WHITE}Permanently Delete All Expired Users Now{RESET}", color=ORANGE))
+    print(box_row(f"  {badge(0, SLATE)} {WHITE}Back{RESET}", color=ORANGE))
+    print(box_bottom(color=ORANGE))
+    ch = input(f"  {ORANGE}▸{RESET} {BOLD}Select option [0-2]:{RESET} ").strip()
+    if ch == "1":
+        dis, dels = core.enforce_users(quiet=False)
+        if dis:
+            print(f"{YELLOW}Auto-disabled: {', '.join(dis)}{RESET}")
+        if dels:
+            print(f"{YELLOW}Auto-deleted: {', '.join(dels)}{RESET}")
+        if not dis and not dels:
+            print(f"{GREEN}All active users within limits. Stats flushed.{RESET}")
+    elif ch == "2":
+        removed = core.prune_expired()
+        print(f"{GREEN}Removed: {', '.join(removed)}{RESET}" if removed else f"{GREEN}No expired users found.{RESET}")
+
+
+
+def action_uninstall():
+    print()
+    print(box_top("UNINSTALL SLOWDNS + V2RAY (RESET VPS)", color=RED))
+    print(box_row(f"  {RED}WARNING:{RESET} {WHITE}This permanently removes Xray, dnstt-server, all users,{RESET}", color=RED))
+    print(box_row(f"  {WHITE}keys, cron jobs, sysctl tweaks, and the menu manager.{RESET}", color=RED))
+    print(box_row(f"  {GREEN}SAFE:{RESET} {SLATE}Your SSH access and SSH firewall ports will NOT be touched.{RESET}", color=RED))
+    print(box_bottom(color=RED))
+    confirm = input(f"\n  {RED}▸{RESET} Type {BOLD}UNINSTALL{RESET} to confirm (anything else cancels): ").strip()
+    if confirm != "UNINSTALL":
+        print(f"{YELLOW}Uninstall cancelled.{RESET}")
+        return
+    purge_bk = input("  Also delete /root/backups? [y/N]: ").strip().lower() == "y"
+    rm_swap = input("  Also remove 1GB /swapfile? [y/N]: ").strip().lower() == "y"
+    dis_ufw = input("  Also disable UFW firewall completely? [y/N]: ").strip().lower() == "y"
+
+    print(f"\n{YELLOW}Uninstalling everything...{RESET}")
+    steps = core.uninstall_all(purge_backups=purge_bk, remove_swap=rm_swap, disable_ufw=dis_ufw)
+    for st in steps:
+        print(f"  {GREEN}✓{RESET} {st}")
+    print(f"\n{BOLD}{GREEN}VPS reset complete! SlowDNS + V2Ray Pro Manager has been removed.{RESET}")
+    sys.exit(0)
+
+
+def _dispatch(choice):
+    if choice == "1":
+        action_create_user(); pause()
+    elif choice == "2":
+        ui.print_users_table(core.load_users()); pause()
+    elif choice == "3":
+        action_show_user(); pause()
+    elif choice == "4":
+        action_manage_user(); pause()
+    elif choice == "5":
+        action_delete_user(); pause()
+    elif choice == "6":
+        ui.print_live_traffic(); pause()
+    elif choice == "7":
+        action_port_manager()
+    elif choice == "8":
+        action_slowdns_settings()
+    elif choice == "9":
+        action_performance_boost()
+    elif choice == "10":
+        action_auto_reboot()
+    elif choice == "11":
+        action_monitor_and_logs()
+    elif choice == "12":
+        action_backup_restore()
+    elif choice == "13":
+        action_restart_services(); pause()
+    elif choice == "14":
+        action_enforce_or_prune(); pause()
+    elif choice == "15":
+        action_uninstall()
+    elif choice == "0":
+        print("Bye!")
+        sys.exit(0)
+    else:
+        print(f"{RED}Invalid option.{RESET}")
+        pause()
+
+
+def main_menu():
+    while True:
+        clear_screen()
+        ui.header()
+        print(box_split_sep("USER MANAGEMENT", "SYSTEM & TUNING"))
+        print(box_cols(f"  {badge(1, GREEN)} {WHITE}Create User (+ Quota){RESET}", f"  {badge(7, YELLOW)} {WHITE}Port Manager (Ports & NAT){RESET}"))
+        print(box_cols(f"  {badge(2, CYAN)} {WHITE}List Users & Usage{RESET}", f"  {badge(8, CYAN)} {WHITE}SlowDNS & WS Settings{RESET}"))
+        print(box_cols(f"  {badge(3, CYAN)} {WHITE}Show Config / Link / QR{RESET}", f"  {badge(9, MAGENTA)} {WHITE}Performance Boost (3 Modes){RESET}"))
+        print(box_cols(f"  {badge(4, BLUE)} {WHITE}Manage User (Edit / Renew){RESET}", f"  {badge(10, ORANGE)} {WHITE}Auto Reboot System{RESET}"))
+        print(box_cols(f"  {badge(5, RED)} {WHITE}Delete User{RESET}", f"  {badge(11, BLUE)} {WHITE}Server Info, Logs & Monitor{RESET}"))
+        print(box_cols(f"  {badge(6, GREEN)} {WHITE}Live Traffic & Online{RESET}", f"  {badge(12, GREEN)} {WHITE}Backup & Restore (.tar.gz){RESET}"))
+        print(box_sep(tee_top=True))
+        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}   {SLATE}│{RESET}   {badge(14, ORANGE)} {WHITE}Enforce{RESET}   {SLATE}│{RESET}   {badge(15, RED)} {RED}Uninstall{RESET}   {SLATE}│{RESET}   {badge(0, SLATE)} {WHITE}Exit{RESET}"))
+        print(box_bottom())
+        print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@about_terousd{RESET} {SLATE}(https://t.me/about_terousd){RESET}")
+        try:
+            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-15]:{RESET} ").strip()
+            _dispatch(choice)
+        except (EOFError, KeyboardInterrupt):
+            print(f"\n{YELLOW}Returned to main menu (press 0 to exit).{RESET}")
+            time.sleep(0.4)
+
+
+def cli():
+    core.ensure_root()
+    p = argparse.ArgumentParser(description="Slow DNS + V2Ray Manager v1.0.0 — Script by Terousd")
+    p.add_argument("--sync", action="store_true")
+    p.add_argument("--enforce", action="store_true")
+    p.add_argument("--prune-expired", action="store_true")
+    p.add_argument("--info", action="store_true")
+    p.add_argument("--ports", action="store_true")
+    p.add_argument("--traffic", action="store_true")
+    p.add_argument("--set-port", metavar="TARGET=PORT", action="append")
+    p.add_argument("--udp53-redirect", choices=["on", "off"])
+    p.add_argument("--v2ray-bind", choices=["0.0.0.0", "127.0.0.1"])
+    p.add_argument("--tweak", choices=["normal", "fast", "superfast"])
+    p.add_argument("--keep-mtu", action="store_true")
+    p.add_argument("--tweak-status", action="store_true")
+    p.add_argument("--qx-info", action="store_true", help="Show QYRIX-Only QXA1 public key & lock key")
+    p.add_argument("--rotate-qxkey", action="store_true", help="Rotate per-VPS QXA1 lock key")
+    p.add_argument("--slowdns-mode", choices=["qx", "standard"], help="Switch SlowDNS handshake mode")
+    p.add_argument("--auto-reboot", metavar="SPEC")
+    p.add_argument("--soft-reboot", action="store_true")
+    p.add_argument("--backup", action="store_true")
+    p.add_argument("--restore", metavar="ARCHIVE")
+    p.add_argument("--create", metavar="USERNAME")
+    p.add_argument("--uuid", metavar="UUID_OR_TEXT", default="")
+    p.add_argument("--protocol", choices=["both", "vless", "vmess"], default="both")
+    p.add_argument("--days", type=int, default=30)
+    p.add_argument("--quota-gb", type=float, default=0)
+    p.add_argument("--delete", metavar="USERNAME")
+    p.add_argument("--uninstall", action="store_true", help="Completely uninstall SlowDNS + V2Ray and reset VPS")
+    p.add_argument("--yes", action="store_true", help="Skip interactive confirmation for --uninstall")
+    p.add_argument("--purge-backups", action="store_true", help="Also delete /root/backups during --uninstall")
+    p.add_argument("--remove-swap", action="store_true", help="Also remove /swapfile during --uninstall")
+    p.add_argument("--disable-ufw", action="store_true", help="Also disable UFW firewall during --uninstall")
+    args = p.parse_args()
+
+    if args.sync:
+        with core.state_lock():
+            cfg, users = core.load_config(), core.load_users()
+            core.sync_xray(cfg, users, restart=True)
+            core.save_json_atomic(core.USERS_FILE, users)
+        print("Xray synced and restarted.")
+    elif args.enforce:
+        core.enforce_users(quiet=True)
+    elif args.prune_expired:
+        core.prune_expired()
+    elif args.info:
+        ui.print_server_info()
+    elif args.ports:
+        ui.print_ports_table()
+    elif args.traffic:
+        ui.print_live_traffic()
+    elif args.set_port or args.udp53_redirect or args.v2ray_bind:
+        updates = {}
+        for item in (args.set_port or []):
+            if "=" not in item:
+                print(f"Invalid format '{item}'. Use TARGET=PORT.", file=sys.stderr)
+                sys.exit(1)
+            rk, rv = item.split("=", 1)
+            k = core.PORT_ALIASES.get(rk.strip().lower())
+            if not k:
+                print(f"Unknown port target '{rk}'.", file=sys.stderr)
+                sys.exit(1)
+            updates[k] = rv.strip()
+        redir = None if args.udp53_redirect is None else (args.udp53_redirect == "on")
+        try:
+            _, nc, _ = core.apply_port_changes(updates, udp53_redirect=redir, v2ray_bind=args.v2ray_bind)
+            ui.print_ports_table(nc)
+        except Exception as e:
+            print(f"{RED}Error: {e}{RESET}", file=sys.stderr)
+            sys.exit(1)
+    elif args.tweak:
+        prof, cnt = core.apply_tweak_profile(args.tweak, keep_mtu=args.keep_mtu)
+        print(f"{GREEN}Applied '{prof['label']}' ({cnt} params, MTU={core.load_config()['dns_mtu']}).{RESET}")
+        ui.print_boost_status()
+    elif args.tweak_status:
+        ui.print_boost_status()
+    elif args.qx_info:
+        cfg = core.load_config()
+        print(f"NS Domain:   {cfg.get('ns_domain', '')}")
+        print(f"Mode:        {cfg.get('slowdns_mode', 'qx')}")
+        print(f"Public Key:  {core.get_pubkey()}")
+        print(f"QX Lock Key: {core.get_qxkey()}")
+    elif args.rotate_qxkey:
+        with core.state_lock():
+            new_k = core.rotate_qxkey()
+            core.update_dnstt_service(core.load_config(), restart=True)
+        print(f"New QX Lock Key: {new_k}")
+    elif args.slowdns_mode:
+        with core.state_lock():
+            c = core.load_config()
+            c["slowdns_mode"] = args.slowdns_mode
+            core.update_dnstt_service(c, restart=True)
+            core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
+        print(f"SlowDNS mode set to: {args.slowdns_mode}")
+    elif args.auto_reboot:
+        spec = args.auto_reboot.strip().lower()
+        with core.state_lock():
+            cfg = core.load_config()
+            ar = cfg["auto_reboot"]
+            ar["soft_only"] = bool(args.soft_reboot)
+            if spec == "off":
+                ar["enabled"] = False
+            elif spec.startswith("daily:"):
+                hh, mm = core.parse_hhmm(spec.split(":", 1)[1])
+                ar.update({"enabled": True, "mode": "daily", "hour": hh, "minute": mm})
+            elif spec.startswith("every:"):
+                ih = int(spec.split(":", 1)[1].rstrip("h"))
+                if ih not in core.VALID_INTERVAL_HOURS:
+                    print(f"Hours must be one of {core.VALID_INTERVAL_HOURS}.", file=sys.stderr)
+                    sys.exit(1)
+                ar.update({"enabled": True, "mode": "interval", "interval_hours": ih})
+            elif spec.startswith("weekly:"):
+                parts = spec.split(":", 2)
+                hh, mm = core.parse_hhmm(parts[2])
+                ar.update({"enabled": True, "mode": "weekly", "weekday": int(parts[1]), "hour": hh, "minute": mm})
+            else:
+                print("Use: off, daily:04:00, every:12h, weekly:0:04:00", file=sys.stderr)
+                sys.exit(1)
+            core.write_autoreboot_cron(cfg)
+            core.save_json_atomic(core.CONFIG_FILE, cfg, mode=0o644)
+        print(f"Auto Reboot: {ui.format_autoreboot_summary(cfg)}")
+    elif args.backup:
+        print(f"Backup saved: {core.create_backup()}")
+    elif args.restore:
+        try:
+            core.restore_backup(args.restore)
+            print(f"{GREEN}Restored from: {args.restore}{RESET}")
+        except Exception as e:
+            print(f"{RED}Restore failed: {e}{RESET}", file=sys.stderr)
+            sys.exit(1)
+    elif args.create:
+        try:
+            uname = core.validate_username(args.create.strip())
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            sys.exit(1)
+        if args.days < 0 or args.quota_gb < 0:
+            print("--days and --quota-gb must be >= 0.", file=sys.stderr)
+            sys.exit(1)
+        with core.state_lock():
+            cfg, users = core.load_config(), core.load_users()
+            if any(u["username"].lower() == uname.lower() for u in users):
+                print(f"User '{uname}' already exists.", file=sys.stderr)
+                sys.exit(1)
+            today = datetime.date.today()
+            exp = "unlimited" if args.days == 0 else (today + datetime.timedelta(days=args.days)).isoformat()
+            resolved_uid, uid_note = core.resolve_custom_uuid(args.uuid)
+            if uid_note:
+                print(f"{YELLOW}{uid_note}{RESET}")
+            user = core.normalize_user({
+                "username": uname, "uuid": resolved_uid, "protocol": args.protocol,
+                "created": today.isoformat(), "expires": exp, "enabled": True,
+                "quota_gb": args.quota_gb, "used_bytes": 0, "disable_reason": "",
+            })
+            users.append(user)
+            core.sync_xray(cfg, users, restart=True)
+            core.save_json_atomic(core.USERS_FILE, users)
+        ui.print_user_config(cfg, user)
+    elif args.delete:
+        with core.state_lock():
+            cfg, users = core.load_config(), core.load_users()
+            rem = [u for u in users if u["username"].lower() != args.delete.lower()]
+            if len(rem) == len(users):
+                print(f"User '{args.delete}' not found.", file=sys.stderr)
+                sys.exit(1)
+            core.sync_xray(cfg, rem, restart=True)
+            core.save_json_atomic(core.USERS_FILE, rem)
+        print(f"Deleted user '{args.delete}'.")
+    elif args.uninstall:
+        if args.yes:
+            steps = core.uninstall_all(
+                purge_backups=args.purge_backups,
+                remove_swap=args.remove_swap,
+                disable_ufw=args.disable_ufw,
+            )
+            for st in steps:
+                print(f"  [OK] {st}")
+            print("Uninstall complete.")
+        else:
+            action_uninstall()
+    else:
+        main_menu()

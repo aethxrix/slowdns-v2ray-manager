@@ -1,92 +1,396 @@
-# Protected module (slowdns_menu.ui) — Script by Terousd
-import base64 as _b, hashlib as _h, hmac as _m, sys as _s, zlib as _z
+"""Terminal UI helpers & dashboard views — Script by Terousd."""
 
-_S = _b.b85decode("cYm87k?a1zpD|ii7>r<j")
-_A = _b.b85decode("*?)TjDRvy{e)tbPq|fBT")
-_B = _b.b85decode("hC$$G`Mla(UtepntQGqq")
-_M = _b.b85decode("&LX@{mA1k(I+BA-Jd*5c-}ib(!vkI+p5x9UjF*yc")
-_P = _b.b85decode(
-    "&TbGDAdu6T?qg&00|lHhf$Q=p#KJ^VIW&H|fR45h*rx>ldW3KJH|=Fr6lXWDWqkhK<WUSS4cuZj-xneVScRboiIzx>OnXIitEl)R"
-    "BIGA(kr}WcYB#sruNxtI7YW3GSB>s^$kCbkIY#Ufd^R^eQNp}Vpl$F6ELcqOau(bOS3bJW|JWu`_av&l(%&x**B)3oA*X1M)&i*V"
-    "fcyLTi^QD{%LHj}?&Zi3T4NeOdl4WWmjMDr8h@JinYDtA3Fbaa0GNZj%s>QkkHe>&M6)^e<Ljn|?FVxx)Hm`D21?s^2TMsDUs8A}"
-    "{8E21GVz9AkTa8bKRtd|MnfjX0Zqa0q(urC%8Q!AgN+3L<K(*kpkr1yo9Y&7E1j7nOlY-RdsTyU*r)S8%L9gMPz+Ma{|87KqLK}="
-    "ImFn-`O=C$XWFr;!@@}1!)-8cbdgw79FRwqG4!aK+Ld>j-LF<9!VV9t0-`c?NjGF#q(bRMmBmUfc(NUrQ29t9F>8#%ABgT>yyIsm"
-    "8C7vO^<#RB<x4Dn`9+Nqan@?gS=C|&eine4#F!n#`<`-Kq(rfMVvtf534sBzto_>;6uYB=f+P<#evL<waj(+uO5^Q#sqvg-W<g80"
-    "q42}7)_^Qy;0bAI!rT}-*mWX6mX`|<CZ+8dlQFpe@T#XY3s(_fqr{0MIGAe%yK}E7i~9u}uPRknXnOInbvDkWK>tSEo>%#B@1W}n"
-    "0%R14?rV+$xhGFXyEJ9DOa1GaLwEkgJ0g*P>IGGUA^^Ki;_e?$4)eT>PVxg%P1W{~sXvtqL+xsi_~eP%JGga<_aCHj@BPek1PK3a"
-    "iE9hD0kF5OwNN2AMp$_xvlFi(Q9EVd4W52SNiuW68N%5HrH3)7Ffz#-46B9Ir^uNvUk(0BZ8b!HcQst-k}jE0c8FFV)bVy&BA%7D"
-    "xoAu-#r){gWfGNxc-#2E?-k|et808v(?-5G>V;<7*@8DL&S@&ZO1O2c!1pqOj_c~uVfeV@GhSbi41#%s-1M5GAiTIjLiZ}zP-eN|"
-    "=7Ai%kLXtz0ZR1%WE<{%D6Um~F<vo&@9gbh<}I@G>diLljNhG$A`<w>NiN!J;i-)i^OR4tD<XKcx98d7QW-#)^bhlg)^qXl3f5e!"
-    "?z1dS=%L`n_9YLecn!`6mMh*>7#gTj-S(FS`!1VEWrm&GTtDBMJ$mA<3?itgb9biZ8u|6RS0D}J!7#8QO~H8}d#tT6s5HgLT&Z@G"
-    "ZyQuJ$;W_;HoF(sZCYgfdb-~Y8L;+eaR=g4C`zI}=dyk%1s6YL#84_UH&(yRl44n*(%Ucm5VyS*yq?VeD<6`??~C$z!d#gq+u+LT"
-    "(7%=o4aK*zvLPKlIU7Vq6|I){8#||B@fz1hYYin`64mWP4*1k?Z6S_l$TKsh`QG^(eObfuNZ+Suf9<6?`ozYl5x4Xt0UxyRTvukC"
-    "mBM>$H20+qOL-qizM(ve*Hxzl*$x_Jkm&hoU~`{c4HCw8bwwLhC}g&B@`jeR`a~7(9}S7fx~xr)3&6D;kHZ;^PTCDo^WVsG0I$+l"
-    "G-KH3&n4K+7UAn^j22{5O%O=$;GSi-&_Ju3>w^c?h4|6=`;ofQTV}fjos5K(oav%lTGy_!`L6bZvB&12M@cT>bS0@=`L~6XbA88?"
-    "3K6P@-N5~cNeS2B8ie@8`+2_OuiVO9{2S^6y{uT^wL9__;|CK2PGpIlbHZ}q+dkdFI%VrwU4<ZNpvt9!Tx&8{{Q>C-;ohA30%lA("
-    "aRDxbE;~V~pd=JRDZMmG%MWLcF`&$a%{kuNzGu#X(&Jh=w^(P-6J+;)rTg12Fhw2vnrb>G+J6|?OypJw9rOa-)TzPixyDF+K&oVf"
-    "z__<bIWmqUVqyTXFvSIR|CPEb?!|u6))>!;$S8XmF`JX<dSU63Y;A-V<B*Z@)JD&d8&#2@V{Xd&a4E>!{2p{N=pX;+C)0nvE29%y"
-    "%&><^JneF-a|A{04`|;$&scy|Vg#$!cKRG6gH5)0LkKj8F%}2jYF(vOY{gH8l^ZQ`qaNx6s!MMGBF&|msFkTcJ!rmGaoNgcWNtDn"
-    "E7!aMI@WHY*ogLR$^TG~lC5pK+_TBqXy2>#rI4l78R>ZK+lTsM(7Tq>8l`I;sSc;KVKv0N#8r2P@YGF6h1>w`1-srdmhLb>r@G@a"
-    "RqRjNKt1Jgz5S5*bu>;}tnOim05phzYRQOMmey3Y!+YcVhms;u+iMbGjdzxV?O`VXXpTBfP*3a*hUl9AG`d$aU&e_KNz$eqSXDEP"
-    "<7WIIgd1kZ=)t`wSCgWg7Nl&!pLpc78)odmo>`3H`4$KP(m_86I%7tPHfvDyu12L_^fAoky&=gMGdG~O$Agh(bVu8X>2-Csc&V#e"
-    "xt}8I;KSBrYzyi^R`^<yRh$gYrvd?+1k)D@U&6AG_){V)#m~TYf?%09#*>`OigZp-M#c&rOH0^B=6a*#TsyC-Y}l-SYNj0OGSW&f"
-    "SHDP@Te8(b-rEpLCMZAcM-au-fRVHAaeV>Mgv@UU7VNcU9f4pe>>NPfL=t=U_DVM)Veq;VM^E{d-pD+;mh~Tn>_e-w%zTO(dw$r^"
-    "2@4Y-mwc@qPYrX|Y-@i+!P~s6fX-m@Ghxmd;hj7jYTk~lax^CgqG}ilGi1;qHzgL25yCs;Bq#L&g}sXpMt*Qr;!_P(MZ#)Ow;rsf"
-    "cV4u;pfJ}|rg$4ml|XQ7<Z&=k##mgh%#E9r`B6>u@E`vpJs6g^Cq^+6k!gM!_gnVmpKL73{AZ5nxn$<(DW+c#Gm?eB8Q9G2?v=a_"
-    "GP8Zv#XH+i?GsaX)8-M{W?DJ~a!oUS*4~SqT-%1%yKT8#^+zs{`b!5l;{#b)bfyy40;M^lbs8g7D!HP5(9KchN&3_%t{6+->Oo~0"
-    "c@?^yj-A{GngUSLnk=<T(Yz{?DzGa`AJh_&y#Fh~=1KXK&es-{xBMtN-O0IXKsSOG9Lpkyj4)4UgS1)okbh702#&sTF?A1fk&wwf"
-    "xDor2!A}oDOnV?gCf;zI`Txnf1s}8o0zq-+j^ze1zMGCPr!N9`VbRX0qhanafzLnOd!(V&0|iyc9(RTG->#vo;rVGTR7%_83#JnN"
-    "!kBR)X^26g&dJ@%y$~fpPp|wh6Cj&tyOynmI=}3+x`3W`ZQohtUzI|LKwf>;cczqrN;%u0%VzXst+!I_`jY_W*g(u)iA%(!0V9&m"
-    "^b>`=$7SI2Y|@#-p|`0794ydQj|VL>j)Ht_j}_6RRLZr7Vj|S51}vzJXdkFiV}wO<@gDvH*P<lheEV2pf;18%*cTV0k;sfH%5+^%"
-    "GO%Bts=`No$ptRhG~kEIs{lVvgXI7$z1+FYkG~^E^DoR2Xc+Y?+ey<#SbTHtWUz6+>`ScT1slM{;H6V=PbK6+BGC}wvkzeQ4T3V*"
-    "TW0-dWEQTNdb>{|g?NI5(xjFGXB^g0=%V|2<hn(&5V3<LQ};w*8i3l^ln3OQWac09<XYwt7X$A{B&>C^S{(5T^f3^Tq^w?xgWm_("
-    "f!`W&ZmZ*ryQp*~6>CZ3H+k7H{C<}kmaK@I<p2@4W(9hV-F?;88rtGK0u2KQ<DA^W*qq2hBxn&;?4Z0r9cshdCJA@yeF%ILz{0hg"
-    "Te$%nbZe0)t?_&ujlx&k;E9cimd&mL8%+j6+r%!{X8uenFSgXDXP}YCq9INHl<3gyoatOCFwvZZFcI3HXfFQW?Rq&lbakF=vl!^I"
-    "L2pKCni3wKKbku~*qX0@SrXyp=u6wy!D#yT#7{dDY3+uOEKxT({*c$S`)mk&N#n7z^O86#Q$7>NW}s3-Uwo1%5`Qb+>UkG21YXI#"
-    "52y7_tv?lW?tS><H!hcZlJ?G&MDhhPk)s_>dq7O!8!(-DiVPy?$x^zLk8pzGbADlTZUZ158QWP8No<}y1;p{PR?y+vKQQV~%@10;"
-    "$i9zDKMHw-r=;bz25P(4xzpr)j=$7c*QY6G<Dg;F=7~*}gx<H0igO>u%)JB->ak+8^o?Jv1;|z5_)7+IDB2_2%Qxonf7$O%@AAx~"
-    "k@3$NBH@1~&YIVRd=2Rp&*E7tEuY?8MS<-j57Yec{1ZDOiz5GFpSWLi-#MQ!j|-Vta37v@Q!vOnu2s;>g4)RkOIzkT>F}g#Ez4Mt"
-    "EX4V7C<0piyI}(g9g1$H87<l&j4xV`jPo(&zT~XvKFiQxjqXi4@sBB5s_VNP$c)^%@So(jhrWozZi4EEh5meAR#}*P0$dqvGPL_c"
-    "kDED=?2Rbd5_5?@ndjljl?&R2nTCjP@6$pW_)0`4_jcudGA@^u%d;i|XKT;GxxV;>+pw1TWhRG9oUD)3f54HYJfrO=p8Q6?zs2Ar"
-    "Z))tsFhTnUDn7s2EWl@!LV4-bDH<u@wp;^TykIrjIET=DQ6)CgX*m^ohVmdVF&N8R^&K1liK)#MUg?oapNrA$+-nR~!TU3}QyWm}"
-    "Xvb7))5RJDWadqrIZ@PVaH$J7SB2Z2ayUo4Zd7GTu~kK6|5Oslskqac5FI6(^L8<9ynO=bN*XTSob3%jqM4W&DG<$I9TIAWUU&F2"
-    "vnkWBr<eoo2wgf=P=t*k$qNr2Mp4={Yt|0Ug?ss|>U8olIdm1@S2p%)c$Hdnk>iQJpD<1S=2lea7W`^n^&F(_5c{VW4C{MK+Ep#("
-    "O%*k2t1M=4O@;eGtydX<-h>kWqB{jywpO$$Eyzg~Cq%Yr6T|ji?c5C#3M1UsTQ{sR0B0^75$3$FU}=u)OEK80*@ctNW?&~68~mlG"
-    "VavkLTw}p`-4`>z$gjE{d}M$p^(jeNwq4Wq^i^bW`%ll1aurQeI5MDPaho5`wO!0Cn+$sMZ77(4Rj<1RgJW%qr9V*qvt`|X60-JT"
-    "jl)unUVBDMe`|sR^8IyrsxTK(BTmV*@Fn;$&24?lbzq@~=b`$E5fxrA6^4!yA8&eijstgh=^%dX<8OrN(oV`KT;PPJkL!r{?Je*U"
-    "`f$|lgj?Kxlu5ek!>?wzQ<DN`M)E<aE|nR4xEKI~LiXZtGD*ZRPkfm^bgkUH_7zzC&RaxAcuQa+9PhtIV_j?tVqE7gMd`2U;#a}O"
-    ")R5AY5Nd*+ZNPH456YP`{F{QdPSQLt=kh{eGf;#Ri=TA;JYoxfRv<P;Dm6QFPmH;Omq{Fss5`y4O^V1ZJD_xjc!jQY{gzGI0%zAt"
-    "B4UmYiD;@6N#1iPsJ12h_C+|bx-Hm?u~%aM(5zsSe4p>QNVxa2cP%UP^_90-MB>@7C`JwT%K4zIP!W6PNsQo>Z3pXVo*6nH>NqSM"
-    "h!BzEb-%2x=+O3HWYf_S)Z?J^vj%z6F~$7uU_Ta8<@;ho;Fg8(&%}3(Kl_E0d)RE851e>gi(zDLT&(firTy42q99i~v3`NRo-yba"
-    "{;4fRx=?s9hgg<Kohc-WN^Exx7lV(i2lM@O<JWDv7r>12V}o!Qng7|P+7Vh%IHAPV7&}5}uNkF>%#0UH&HtwMDg({-vS)~jYwI#`"
-    "wwy`IvyF}FzoQB)4f#bW5~W*_Tg-k{=-}<#0wp3x66v?0gc_K`Dl+uHYh!>o@bSOl&Ug37b}XKCH?rKNm6*BLZFyt~y6c0J(2`>A"
-    "EdkZ6)k-a-PbqJehzRSBw)M`^?q}+fooMp|^~t0;+CbrLZ#P21KQc>ou^0YAEMO%MqL@w3&%D*MEdVy;lhRK^#8^O5Pe}$=3>Cd1"
-    "nqPFM2I)`S8uw%?D?TEf{e9sDR7n)%l&$}(r)g4r5(~6UI7-&~aACFh2RAuqP-97V*GDiLet($Bi|nznO<S8}Arkx!2ewj%0oD+k"
-    ";`gIYiqJAGO1RYuWFX}^w~pdQsSZzfrqCs!lq8%9VbCOHSh%f_Yu!?MbP|JcLt7u>WjTrClwUTe<BuzJou^tC)LsO^4VF{Bx@VSj"
-    "l!0x%JXfEvNJu;ws$w%d(k%4<qUP-PF!<tQ%NEw4Yw=N2*r928Jtk(2{t%3gQPh<(+~g69kF~_Grwj-Lco~#wE&A#o$!AFD6^M7o"
-    "^&+B5N5l#jPqwRVf@*7-K2Ua<aZ#2lOj-N|jxO5`?c{lT1A%$^XMw~YozObl)@KdsxgVU`BzwgmAhH;?&9}LJ4|1(f>Y_I*+4fK_"
-    "GrSA}3@;TIkA01)ApQC^-6j3K@V=!%`fhR`57$1=GmXf@g<s$sW~TT`FD`U0r6!YW=+@-!*xg*ifWJ73O>e(4D16wly*72J;9JhV"
-    "^PVM->KmcnRuk;CWmA7>3oOBho6r&}d_-TF{icHaw%7c%?!XU$r`&Ax34@@=@eqr$zOaTfk6Wd@DYB0O!{ZzD;@$`2&5IO?V73}d"
-    "2{VUOkS%=9KA_oH@ZC_?yEE*O)+Ja`5UGJqPTu%6RaZ_h0$g2zXfQ?^9eMKjsuzm3pt6-y>bdXD=-Ln+oSZ%x`+8$ngz<kxZ5eoo"
-    "=fIxT2}{9i_3Snt>w-GW4qOas%Z`x+SDK=wZcP`w6xbwLy9R0XHL2q~p~R6yho|>Ak07kM;vc*J%lrIs<?g<2|MPooKDy(aX~j5K"
-    "c-rlxD#l?5<L=Td(jZaNAKa&rs{"
-)
+import os
+import re
+import subprocess
+import sys
 
-def _boot():
-    _k = _h.pbkdf2_hmac("sha256", _A + b"Script by Terousd" + _B, _S, 20000, dklen=32)
-    if not _m.compare_digest(_m.new(_k, _S + _P, _h.sha256).digest(), _M):
-        _s.stderr.write("Integrity check failed: unauthorized modification.\n")
-        _s.exit(1)
-    _ks = bytearray()
-    _i = 0
-    while len(_ks) < len(_P):
-        _ks.extend(_h.sha256(_k + _i.to_bytes(4, "big")).digest())
-        _i += 1
-    _src = _z.decompress(bytes(_x ^ _y for _x, _y in zip(_P, _ks[:len(_P)]))).decode("utf-8")
-    if "Terousd" not in _src or "@about_terousd" not in _src:
-        _s.stderr.write("Integrity check failed: missing attribution.\n")
-        _s.exit(1)
-    exec(compile(_src, "<slowdns_menu.ui>", "exec"), globals())
+from . import core
 
-_boot()
-del _boot, _S, _A, _B, _M, _P
+# Sleek Emerald-Teal & Electric Violet 256-color ANSI palette
+CYAN = "\033[38;5;50m"
+BLUE = "\033[38;5;111m"
+MAGENTA = "\033[38;5;141m"
+GREEN = "\033[38;5;48m"
+YELLOW = "\033[38;5;220m"
+ORANGE = "\033[38;5;208m"
+RED = "\033[38;5;203m"
+WHITE = "\033[97m"
+SLATE = "\033[38;5;245m"
+BORDER = "\033[38;5;37m"
+BG_TITLE = "\033[48;5;23m"
+BOLD = "\033[1m"
+DIM = "\033[2m"
+RESET = "\033[0m"
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+UI_W = 80
+
+
+def strip_ansi(text):
+    return ANSI_RE.sub("", str(text))
+
+
+def vis_len(text):
+    return len(strip_ansi(text))
+
+
+def pad_ansi(text, width):
+    s = str(text)
+    v = vis_len(s)
+    if v > width:
+        plain = strip_ansi(s)
+        return plain[: max(0, width - 1)] + "…" if width > 1 else plain[:width]
+    return s + (" " * (width - v))
+
+
+def box_top(title="", width=UI_W, color=BORDER):
+    inner = width - 2
+    if title:
+        t = f" {BG_TITLE}{BOLD}{WHITE} ◆ {title} ◆ {RESET}{color} "
+        t_len = len(title) + 8
+        left = 2
+        right = max(1, inner - t_len - left)
+        return f"{color}╔{'═' * left}{t}{'═' * right}╗{RESET}"
+    return f"{color}╔{'═' * inner}╗{RESET}"
+
+
+def box_bottom(width=UI_W, color=BORDER):
+    return f"{color}╚{'═' * (width - 2)}╝{RESET}"
+
+
+def box_sep(title="", width=UI_W, color=BORDER, tee_top=False, tee_bot=False):
+    inner = width - 2
+    if title:
+        t = f" {BOLD}{MAGENTA}▸ {title}{RESET}{color} "
+        t_len = len(title) + 4
+        left = 2
+        right = max(1, inner - t_len - left)
+        return f"{color}╟{'─' * left}{t}{'─' * right}╢{RESET}"
+    mid = inner // 2
+    if tee_top or tee_bot:
+        ch = "┼" if (tee_top and tee_bot) else ("┴" if tee_top else "┬")
+        return f"{color}╟{'─' * mid}{ch}{'─' * (inner - mid - 1)}╢{RESET}"
+    return f"{color}╟{'─' * inner}╢{RESET}"
+
+
+def box_split_sep(left_title, right_title, width=UI_W, color=BORDER, tee_top=False):
+    inner = width - 2
+    half = inner // 2
+    r_half = inner - half - 1
+
+    def seg(title, w):
+        t = f" {BOLD}{CYAN}◆ {title}{RESET}{color} "
+        tl = len(title) + 4
+        l = max(1, (w - tl) // 2)
+        r = max(1, w - tl - l)
+        return f"{'─' * l}{t}{'─' * r}"
+
+    junction = "┼" if tee_top else "┬"
+    return f"{color}╟{seg(left_title, half)}{junction}{seg(right_title, r_half)}╢{RESET}"
+
+
+def box_row(content, width=UI_W, color=BORDER):
+    return f"{color}║{RESET}{pad_ansi(content, width - 2)}{color}║{RESET}"
+
+
+def box_cols(left, right, width=UI_W, color=BORDER):
+    inner = width - 2
+    half = inner // 2
+    r_half = inner - half - 1
+    return f"{color}║{RESET}{pad_ansi(left, half)}{color}│{RESET}{pad_ansi(right, r_half)}{color}║{RESET}"
+
+
+def badge(num, color=CYAN):
+    return f"{color}{BOLD}{str(num).zfill(2)}{RESET}{SLATE}▕{RESET}"
+
+
+def status_dot(active, label):
+    if active:
+        return f"{GREEN}■ {WHITE}{label}{RESET}"
+    return f"{RED}□ {SLATE}{label}{RESET}"
+
+
+def progress_bar(used, total, width=16):
+    if not total or total <= 0:
+        return f"{SLATE}{'░' * width}  0%{RESET}"
+    pct = min(100, max(0, int(round((used / total) * 100))))
+    filled = int(round((pct / 100.0) * width))
+    c = GREEN if pct < 65 else (YELLOW if pct < 85 else RED)
+    return f"{c}{'▓' * filled}{SLATE}{'░' * (width - filled)}{RESET} {BOLD}{c}{pct:>3}%{RESET}"
+
+
+def clear_screen():
+    if sys.stdout.isatty():
+        os.system("clear")
+
+
+def pause():
+    input(f"\n  {SLATE}⏎{RESET} {DIM}Press Enter to continue...{RESET}")
+
+
+def format_autoreboot_summary(cfg=None):
+    if cfg is None:
+        cfg = core.load_config()
+    ar = cfg.get("auto_reboot", core.DEFAULT_CONFIG["auto_reboot"])
+    if not ar.get("enabled"):
+        return f"{SLATE}OFF{RESET}"
+    kind = "Soft Restart" if ar.get("soft_only") else "Full Reboot"
+    mode = ar.get("mode", "daily")
+    hh, mm = int(ar.get("hour", 4)), int(ar.get("minute", 0))
+    if mode == "daily":
+        sched = f"Daily {hh:02d}:{mm:02d}"
+    elif mode == "interval":
+        sched = f"Every {int(ar.get('interval_hours', 12))}h"
+    elif mode == "weekly":
+        sched = f"{core.WEEKDAYS[int(ar.get('weekday', 0)) % 7]} {hh:02d}:{mm:02d}"
+    else:
+        sched = mode
+    return f"{GREEN}ON{RESET} ({kind}, {sched} {core.get_server_timezone()})"
+
+
+def header():
+    cfg = core.load_config()
+    users = core.load_users()
+    active_cnt = sum(
+        1 for u in users
+        if u.get("enabled", True) and not core.is_user_expired(u) and not core.is_user_over_quota(u)
+    )
+    tk = cfg.get("tweak_profile", "normal")
+    t_lbl = core.TWEAK_PROFILES.get(tk, core.TWEAK_PROFILES["normal"])["label"]
+    t_col = GREEN if tk == "normal" else (YELLOW if tk == "fast" else MAGENTA)
+    mem_u, mem_t, sw_u, sw_t = core.get_mem_info()
+    sw_pct = int(round((sw_u / sw_t) * 100)) if sw_t else 0
+
+    ar = cfg.get("auto_reboot", core.DEFAULT_CONFIG["auto_reboot"])
+    if ar.get("enabled"):
+        m = ar.get("mode", "daily")
+        ar_s = (
+            f"{GREEN}Daily {int(ar.get('hour', 4)):02d}:{int(ar.get('minute', 0)):02d}{RESET}" if m == "daily"
+            else (f"{GREEN}Every {int(ar.get('interval_hours', 12))}h{RESET}" if m == "interval" else f"{GREEN}Weekly{RESET}")
+        )
+    else:
+        ar_s = f"{SLATE}OFF{RESET}"
+
+    print(box_top("SLOW DNS + V2RAY MANAGER v1.0.0"))
+    print(box_row(
+        f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}   "
+        f"{SLATE}│{RESET}   {BLUE}Telegram:{RESET} {BOLD}{CYAN}@about_terousd{RESET} {SLATE}│{RESET} {WHITE}t.me/about_terousd{RESET}"
+    ))
+    print(box_sep(tee_bot=True))
+    print(box_cols(
+        f"  {CYAN}▸{RESET} {SLATE}HOST IP {RESET} {BOLD}{WHITE}{cfg['server_ip']}{RESET}",
+        f"  {CYAN}▸{RESET} {SLATE}USERS   {RESET} {BOLD}{GREEN}{active_cnt}{RESET}{SLATE}/{len(users)} Active{RESET}",
+    ))
+    print(box_cols(
+        f"  {CYAN}▸{RESET} {SLATE}NS ZONE {RESET} {WHITE}{cfg['ns_domain']}{RESET}",
+        f"  {CYAN}▸{RESET} {SLATE}PORTS   {RESET} {YELLOW}UDP:{cfg['slowdns_port']}{RESET} {SLATE}/{RESET} {YELLOW}TCP:{cfg['v2ray_port']}{RESET}",
+    ))
+    print(box_cols(
+        f"  {CYAN}▸{RESET} {SLATE}BOOST   {RESET} {BOLD}{t_col}{t_lbl}{RESET} {SLATE}(MTU {cfg['dns_mtu']}){RESET}",
+        f"  {CYAN}▸{RESET} {SLATE}REBOOT  {RESET} {ar_s}",
+    ))
+    print(box_sep(tee_top=True))
+    dots = "   ".join([
+        status_dot(core.is_service_active("xray"), "Xray"),
+        status_dot(core.is_service_active("dnstt-server"), "SlowDNS"),
+        status_dot(core.is_ufw_active(), "UFW"),
+        status_dot(core.is_service_active("fail2ban"), "Fail2Ban"),
+    ])
+    print(box_row(f"  {SLATE}DAEMONS {RESET} {dots}"))
+    print(box_row(
+        f"  {SLATE}MEMORY  {RESET} {progress_bar(mem_u, mem_t, 16)} {SLATE}({core.format_bytes(mem_u)}/{core.format_bytes(mem_t)}){RESET}"
+        f"  {SLATE}SWAP{RESET} {WHITE}{sw_pct}%{RESET}"
+    ))
+
+
+def print_ports_table(cfg=None):
+    if cfg is None:
+        cfg = core.load_config()
+    sockets = core.get_listening_sockets()
+    print()
+    print(box_top("PORT MANAGER — LIVE SOCKET TELEMETRY"))
+    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'SERVICE / ROLE':<22} {'PROTO':<7} {'BIND':<11} {'PORT':<7} {'STATE'}{RESET}"))
+    print(box_sep())
+    for idx, (key, label, proto, bind, _desc) in enumerate(core.PORT_FIELDS, 1):
+        if key == "v2ray_port":
+            bind = "*" if cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0" else "127.0.0.1"
+        port = int(cfg.get(key, core.DEFAULT_CONFIG[key]))
+        expected = "dnstt-server" if proto == "udp" else "xray"
+        matched = [s for s in sockets if s["proto"] == proto and s["port"] == port]
+        if any(s["proc"] == expected for s in matched):
+            st = f"{GREEN}■ LISTENING{RESET}"
+        elif matched:
+            st = f"{YELLOW}■ {matched[0]['proc']}{RESET}"
+        else:
+            st = f"{RED}□ OFFLINE{RESET}"
+        p_col = f"{CYAN if proto == 'udp' else BLUE}{proto.upper():<7}{RESET}"
+        print(box_row(f"  {SLATE}{idx:<3}{RESET} {WHITE}{label:<22}{RESET} {p_col} {SLATE}{bind:<11}{RESET} {BOLD}{YELLOW}{port:<7}{RESET} {st}"))
+    redir = (
+        f"{GREEN}ON (53 → {cfg['slowdns_port']}){RESET}"
+        if cfg.get("udp53_redirect") and int(cfg["slowdns_port"]) != 53
+        else f"{SLATE}OFF{RESET}"
+    )
+    ufw_s = f"{GREEN}■ ACTIVE (Auto-Sync){RESET}" if core.is_ufw_active() else f"{RED}□ INACTIVE{RESET}"
+    print(box_sep())
+    print(box_row(f"  {SLATE}UDP 53 NAT Redirect:{RESET} {redir}   {SLATE}│{RESET}   {SLATE}UFW:{RESET} {ufw_s}"))
+    print(box_bottom())
+
+
+def print_users_table(users, cfg=None):
+    if not users:
+        print(f"\n{YELLOW}No users created yet.{RESET}")
+        return
+    if cfg is None:
+        cfg = core.load_config()
+    live = core.query_xray_user_stats(cfg, reset=False)
+    print()
+    print(box_top(f"REGISTERED USERS ({len(users)})"))
+    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'USERNAME':<14} {'PROTO':<7} {'USAGE / QUOTA':<21} {'LEFT':<12} {'STATE'}{RESET}"))
+    print(box_sep())
+    for idx, u in enumerate(users, 1):
+        extra = live.get(u["username"], {}).get("total", 0)
+        used = int(u.get("used_bytes", 0) or 0) + extra
+        usage_col = f"{core.format_bytes(used)} / {core.format_quota(u.get('quota_gb', 0))}"
+        if not u.get("enabled", True):
+            r = u.get("disable_reason", "")
+            st = f"{RED}□ {r or 'DISABLED'}{RESET}"
+        elif core.is_user_expired(u):
+            st = f"{RED}□ EXPIRED{RESET}"
+        elif core.is_user_over_quota(u, extra_bytes=extra):
+            st = f"{RED}□ QUOTA{RESET}"
+        else:
+            st = f"{GREEN}■ ACTIVE{RESET}"
+        print(box_row(
+            f"  {SLATE}{idx:<3}{RESET} {BOLD}{WHITE}{u['username']:<14}{RESET} "
+            f"{CYAN}{u.get('protocol', 'both').upper():<7}{RESET} {usage_col:<21} "
+            f"{YELLOW}{core.days_remaining(u):<12}{RESET} {st}"
+        ))
+    print(box_bottom())
+
+
+def print_user_config(cfg, user, show_qr=False):
+    pubkey = core.get_pubkey()
+    qx_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower() == "qx" and os.path.isfile(core.QXDNSTT_BIN)
+    qxkey = core.get_qxkey() if qx_mode else ""
+    links = core.make_links(cfg, user)
+    live = core.query_xray_user_stats(cfg, reset=False).get(user["username"], {})
+    total_used = int(user.get("used_bytes", 0) or 0) + int(live.get("total", 0) or 0)
+    print()
+    print(box_top(f"CLIENT PROFILE: {user['username']}"))
+    print(box_row(f"  {SLATE}Username   {RESET} {BOLD}{WHITE}{user['username']}{RESET}"))
+    print(box_row(f"  {SLATE}UUID       {RESET} {YELLOW}{user['uuid']}{RESET}"))
+    print(box_row(f"  {SLATE}Protocol   {RESET} {CYAN}{user.get('protocol', 'both').upper()}{RESET}   {SLATE}│   Expires:{RESET} {user.get('expires', 'unlimited')} ({core.days_remaining(user)})"))
+    print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
+    print(box_sep("SLOWDNS ENDPOINT"))
+    print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
+    mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}" if qx_mode else f"{YELLOW}Standard (dnstt){RESET}"
+    print(box_row(f"  {SLATE}Handshake  {RESET} {mode_lbl}"))
+    print(box_row(f"  {SLATE}Public Key {RESET} {DIM}(64-char hex){RESET}"))
+    print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
+    if qx_mode:
+        print(box_row(f"  {SLATE}QX Lock Key{RESET} {DIM}(QYRIX Custom only — 64-char hex){RESET}"))
+        print(box_row(f"  {BOLD}{GREEN}{qxkey}{RESET}"))
+    print(box_row(f"  {SLATE}Server/Host{RESET} {cfg['server_ip']}  {SLATE}│{RESET}  {cfg['a_domain']}"))
+    print(box_row(f"  {SLATE}Ports      {RESET} SlowDNS UDP:{cfg['slowdns_port']} (MTU {cfg['dns_mtu']})  {SLATE}│{RESET}  V2Ray TCP:{cfg['v2ray_port']}"))
+    print(box_bottom())
+    print(f"\n  {BOLD}{YELLOW}◈ V2Ray Share Links{RESET}")
+    for label, link in links.items():
+        print(f"\n  {BOLD}{GREEN}{label}:{RESET}\n  {link}")
+    if show_qr and core.shutil.which("qrencode") and links:
+        first_label, first_link = next(iter(links.items()))
+        print(f"\n{BOLD}QR Code ({first_label}):{RESET}")
+        subprocess.run(["qrencode", "-t", "ANSIUTF8", first_link])
+
+
+def print_boost_status():
+    cfg = core.load_config()
+    cur_key = cfg.get("tweak_profile", "normal")
+    prof = core.TWEAK_PROFILES.get(cur_key, core.TWEAK_PROFILES["normal"])
+    udp = core.get_udp_snmp_stats()
+    tcol = GREEN if cur_key == "normal" else (YELLOW if cur_key == "fast" else MAGENTA)
+    rmem = core.format_bytes(int(core.get_sysctl_val("net.core.rmem_max") or 0))
+    wmem = core.format_bytes(int(core.get_sysctl_val("net.core.wmem_max") or 0))
+    print()
+    print(box_top("SLOWDNS PERFORMANCE BOOST — KERNEL TUNING"))
+    print(box_cols(
+        f"  {SLATE}Profile  {RESET} {BOLD}{tcol}{prof['label']}{RESET}",
+        f"  {SLATE}MTU      {RESET} {BOLD}{WHITE}{cfg['dns_mtu']}{RESET} {SLATE}(Nice {prof['dnstt_nice']}/{prof['xray_nice']}){RESET}",
+    ))
+    print(box_cols(
+        f"  {SLATE}TCP/Qdisc{RESET} {GREEN}{core.get_sysctl_val('net.ipv4.tcp_congestion_control')}{RESET} / {CYAN}{core.get_sysctl_val('net.core.default_qdisc')}{RESET}",
+        f"  {SLATE}Buffers  {RESET} {YELLOW}{rmem}{RESET} / {YELLOW}{wmem}{RESET}",
+    ))
+    print(box_sep(tee_top=True))
+    print(box_row(
+        f"  {SLATE}TFO:{RESET} {WHITE}{core.get_sysctl_val('net.ipv4.tcp_fastopen')}{RESET}   "
+        f"{SLATE}IdleSlowStart:{RESET} {WHITE}{core.get_sysctl_val('net.ipv4.tcp_slow_start_after_idle')}{RESET}   "
+        f"{SLATE}Backlog:{RESET} {WHITE}{core.get_sysctl_val('net.core.netdev_max_backlog')}{RESET}"
+    ))
+    if udp:
+        ie, re_ = udp.get("InErrors", "0"), udp.get("RcvbufErrors", "0")
+        print(box_row(
+            f"  {SLATE}UDP Pkts:{RESET} In={WHITE}{udp.get('InDatagrams', '0')}{RESET}  "
+            f"Out={WHITE}{udp.get('OutDatagrams', '0')}{RESET}  "
+            f"InErr={GREEN if ie == '0' else RED}{ie}{RESET}  "
+            f"BufErr={GREEN if re_ == '0' else RED}{re_}{RESET}"
+        ))
+    print(box_bottom())
+
+
+def print_server_info():
+    cfg = core.load_config()
+    pubkey = core.get_pubkey()
+    t_lbl = core.TWEAK_PROFILES.get(cfg.get("tweak_profile", "normal"), core.TWEAK_PROFILES["normal"])["label"]
+    print()
+    print(box_top("SERVER OVERVIEW  │  SCRIPT BY TEROUSD"))
+    print(box_row(f"  {SLATE}OS / Kernel     {RESET} {WHITE}{core.get_os_pretty()}{RESET} {SLATE}({os.uname().machine}){RESET}"))
+    print(box_row(f"  {SLATE}Server IP       {RESET} {BOLD}{WHITE}{cfg['server_ip']}{RESET}"))
+    print(box_row(f"  {SLATE}NS Domain       {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
+    print(box_row(f"  {SLATE}A / Host Domain {RESET} {WHITE}{cfg['a_domain']}{RESET}"))
+    print(box_row(f"  {SLATE}SlowDNS PubKey  {RESET} {DIM}(64-char hex){RESET}"))
+    print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
+    print(box_sep())
+    print(box_row(f"  {SLATE}SlowDNS Listen  {RESET} UDP :{BOLD}{cfg['slowdns_port']}{RESET}  {SLATE}(MTU {cfg['dns_mtu']}, Redirect: {'ON' if cfg.get('udp53_redirect') else 'OFF'}){RESET}"))
+    print(box_row(f"  {SLATE}V2Ray Entry     {RESET} {cfg.get('v2ray_bind', '0.0.0.0')}:{BOLD}{cfg['v2ray_port']}{RESET}  {SLATE}(VLESS/VMess TCP & WS, No TLS){RESET}"))
+    print(box_row(f"  {SLATE}Internal Ports  {RESET} VLESS-WS:{cfg['vless_ws_port']} │ VMess-WS:{cfg['vmess_ws_port']} │ TCP:{cfg['vmess_tcp_port']} │ API:{cfg['api_port']}"))
+    print(box_row(f"  {SLATE}WS Paths        {RESET} VLESS={CYAN}{cfg['vless_ws_path']}{RESET}   VMess={CYAN}{cfg['vmess_ws_path']}{RESET}"))
+    print(box_row(f"  {SLATE}Boost / Reboot  {RESET} {MAGENTA}{t_lbl}{RESET}   {SLATE}│{RESET}   Auto-Reboot: {format_autoreboot_summary(cfg)}"))
+    print(box_sep())
+    dots = "   ".join([
+        status_dot(core.is_service_active("xray"), "Xray"),
+        status_dot(core.is_service_active("dnstt-server"), "SlowDNS"),
+        status_dot(core.is_ufw_active(), "UFW"),
+        status_dot(core.is_service_active("fail2ban"), "Fail2Ban"),
+    ])
+    print(box_row(f"  {SLATE}Daemons         {RESET} {dots}"))
+    print(box_row(f"  {SLATE}Resources       {RESET} {core.get_mem_summary()}"))
+    print(box_bottom())
+
+
+def print_live_traffic():
+    cfg = core.load_config()
+    users = core.load_users()
+    live = core.query_xray_user_stats(cfg, reset=False)
+    online = core.query_xray_online_users(cfg)
+    print()
+    print(box_top("LIVE TRAFFIC & ACTIVE SESSIONS"))
+    print(box_row(f"  {BOLD}{SLATE}{'USER':<12} {'STATE':<11} {'UP':<10} {'DOWN':<10} {'TOTAL':<11} {'QUOTA':<10} {'IP'}{RESET}"))
+    print(box_sep())
+    grand = 0
+    for u in users:
+        uname = u["username"]
+        st = live.get(uname, {"up": 0, "down": 0, "total": 0})
+        on = online.get(uname, {"count": 0, "ips": []})
+        total = int(u.get("used_bytes", 0) or 0) + st["total"]
+        grand += total
+        on_txt = f"{GREEN}■ ON ({on['count']}){RESET}" if on["count"] > 0 else f"{SLATE}□ off{RESET}"
+        ip_txt = on["ips"][0] if on["ips"] else "-"
+        print(box_row(
+            f"  {WHITE}{uname:<12}{RESET} {pad_ansi(on_txt, 11)} "
+            f"{CYAN}{core.format_bytes(st['up']):<10}{RESET} {BLUE}{core.format_bytes(st['down']):<10}{RESET} "
+            f"{BOLD}{WHITE}{core.format_bytes(total):<11}{RESET} {YELLOW}{core.format_quota(u.get('quota_gb', 0)):<10}{RESET} {SLATE}{ip_txt}{RESET}"
+        ))
+    print(box_sep())
+    print(box_row(f"  {SLATE}Total Combined Traffic:{RESET} {BOLD}{GREEN}{core.format_bytes(grand)}{RESET}"))
+    print(box_bottom())

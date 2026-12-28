@@ -1,202 +1,1374 @@
-# Protected module (slowdns_menu.core) — Script by Terousd
-import base64 as _b, hashlib as _h, hmac as _m, sys as _s, zlib as _z
+"""Core system, Xray, SlowDNS, Port Manager, Boost, Auto-Reboot & Backup engine — Script by Terousd."""
 
-_S = _b.b85decode("^Jjw8>!j+=tPqG@sq&?Z")
-_A = _b.b85decode("dV{1e<LJSMjA#~Im@@+0")
-_B = _b.b85decode("Ou`xt#!mn+^(*7H1d;5+")
-_M = _b.b85decode("3Z!m1?WN#9D)y>^yjsSv#MH0wm1wF(AkK0nEZc!m")
-_P = _b.b85decode(
-    "nY=ATPtN}zo8|}S{>s-vw!s49m``jYz&hQzjSjGcy|2P#e}eYyaVoU>2E7ri%UhOB+G-S`Y#WEXR*)t0H&WfDM80-SR`sIm_v6;Z"
-    "VYGEiz6!9Z$2yN(`*SK~MdC_mcR${Zttsv{Fg-9H1$6%=fZyAg5vRQ!ADG8P)BGVCb|d@d`uP3}`*FS(XThH+g}ec|^qG(Nh=<Tn"
-    "j=t+FSWbTuxPwl1w;;EOK9pwp99K`fi##21{p}Cu<y`=FF1c4)%Xm}H-+qP^sKVP;dXO8?K?Vl4`gtBqb07I9&D=6{?m2TEHSzw6"
-    "1F0RB;5BqCh-i8zTN^A33sP`ADqUuSL2q)j_fZSyULKT&r0!`ZJvlbBy#|0IG8Ts?E(3&aNrcrX+8?&-Gg_f2n2;>mZr}sIlz^N2"
-    "iGa-2)PNJAU*W^V&~dcQf0rC^M}lQa-fnGv^6-=xG@|--9TtJ{n(pselHG%K2+yLqyl@xOa*39MWDF@N2&u6I&2${&{t^vnzDCxu"
-    "GpjlCePlEJ&vQU{o<;wNt*m&kUQkKiaC<&eiUFt9o=YD&2XEH07mkW@^`Yk<%rk`Lxp|x3|Aq%dzKmy?ZbF>53&Fay(LzqJF{s(O"
-    "gr{0-Ezu7}Eu1-ws@N|9$pJZan{8K*KB~IhG{ao#UywjM*8)6-v<54Q?)@<Y-C*4co*LQm+HbqhU#zP3)s+~EQX7zyqM8Y6%{3qH"
-    "`#NZ2{cY#-r(?Vwr2B#kwajB6Udl{|j%b<ufNE)PRJA3|1i+t3RhZ!`_^#WoMrXl-?DPZkUtRc&q+L!GRL+WKgv-@<N@{L}Z7RO)"
-    "rMjO+uv*<OQk-HfOf|oQ^UT@`qBjjzOO^fdjgHvHReZ_FMO5$gn~?^Gu&K@zK=(y3tUDtj!ORQ+0=}oA9N?+()UO^USd)=bX~#Yt"
-    "W^TqvXfCL&S>%>yvRf6;%oE}$w>S!Gzf3lLDuDih|LC;0DgOa^A80v6$whT<EmyTO^Qc95%=$NKx@Rii3#ghgXVDltmrri47lhWN"
-    "yS8KZ?gV)0;7d=H5Pgk*@^lN#cQUV#4YktoLZ3ZD0?uCwZtEA%mhDYt)t{{fx&CamcK#@P|7;IGd#oz4X9qXYEtuAr8LGCiD9k{r"
-    "!~*7u8YjQXvAplTz1Q2b|A1#dg-Bopy&uj$bv1)0@%HAi3L#eAOPA0&65JE}ZYu>_D~e011+tt5N>FC6y=Upype&g=wyDNrG%j{X"
-    "AmhYsfx{VLPY?npz#{0-!0LD26oA9T*kDQnCK%l4B4+%lIrbQPh>$aEY!&*5U$S(h?3Hcv_ad2x`l~v);e11?g$+}PdV3=1`3v~~"
-    "p<|4tW^IFUjeXDv&N&T`E!pQex}WWRw;lCxp!}?gP*GxMxZDHb3BO+er~586^!D!*nqe-^AbfU1e39~=Qo*3c9yWXNpaa;3_V?|("
-    "LQcSq&{+o6!AsFr=(BpeR_5PYigUJaHRa0D^3;8sDAR>I^6(R8{fwNcqT6SQ+Gj<G-}@bm-wOU~tqhO-#uQn?Pq!8m;>_(Z<vnoh"
-    "O^p(be+}tCxV?EET+jt4g2l@4h`-@SD2ToVikm{=w5*x2WhI~Z!^eNTRE6Zz%HnTJONN*+F7aOxNi{c3VvV$|lYbhQULEZ)|LkCX"
-    "lpuwwgm*FHxu3u->=H1ykRzAe<$IbcyoCm<$b`9oV2k%J1Ws1(d(i6+2iBcr5gkP*$?m1gz<<~J(2B=WjwrMx@C^<hS9$OBXw6fF"
-    "g6&>b=6kb)u^awY#rGJdS@IkD`W2Zc7SxGWJ8WlEZ`E@1*rVtxL6GDyM?-9vIb|Hr6H;JL17YmlV@x!*a^0FWKA=IUGqT8<_qU4q"
-    ">~w7juJMZ~I)oT<?LZ`J9x!4?S-5EoNU(Q(d*UQRi)XNyqz$WV!oRqXlWE!Fl*5!d;%eY?6phk26l`T>GJwSuX9X6@zJM!~KR~Lp"
-    "gxFN7fqP?v+1R9ppFwBcYEl8w05&V*1>3`AG9}N{lk&`63l6T`^KhC&mnk?%{j*oYGF-u!l20i4r5~dbNm@V*kNhO)mNX*r-l{mE"
-    "mZ_W{#hI#3qb_`=h=<L~MX7;3n_c%d&WDvf^E^6qBXC$OGf*h87DA{`uyTStV0xyh3t_n&sH5j1C-YqBx|)!(r`E!!Ms{3SK5k@o"
-    "Cof$McU+zm&#7_4L>OY&Hq0k;ZP7aHNq;Nx*jj|)kPge+xGL${Ll_szY`Tz1vgt2Fc-ogZ9SChkS}5J0Bbhwm*dGl209{BX5m0Wi"
-    "tQ7#9e)Z5=xr(zFqo#l{r_?FWa74;iz*zxHr=K9<k2j5ESHLJi_gv$%Q@m~IDY4xmt<M$1KqUX|lzQ2I?I!#HAlKFXmvki~hd7#c"
-    "ztk_DjK~VttXnb!G|{@kHVqsAj0v|~9aS+NrlCL<`x+}|(YGin^>X+*V(rCbW_|&8xKoP#9%3iy4D%)G!vA0_-xO%DP>yju$wIlp"
-    "n|*Y}KTv;b84sx&hop1Mloyb&5dp^F?tqTHm*w2X4kgG(EET4SjKs__S;!>Y>n)!sN9m~ruLBb*o1GjsfaLf=$TUMyp|#iY3^Hdn"
-    "`j!#$LUv=OA(grKkKf%JlXNb&T#k%5%t#v@zZ+5l1W!=+EbH@9Rbe!W)hBC2MUaBIb6C}O@OnpvrT5c%$jEKH9@#l`ud|{isOO-e"
-    "3MtrOC8%*ZYi=cO(=H~Ci4g%Ie88lJyQWmr?mu&AjI2-(t_6;J%b3*0*I+66r(6*K+5aiiK*x)r;d3{=&#^&fi(G;I?T5LUe5>=x"
-    "FhQ^4`5Rh|s5Ez0pe0-87@||<OIpTgt!zBoY2xFkpUeSKx`^GN4HswvNpY#hc4vp_@p~@g?n}y06B2R4h2;PGk#%<SJoRAX9Qsj9"
-    "^QEd9IW9_uUDx}RHK{~Gwd+<rwCAqp2i=Bpu#eq-+Il2m6PUlfeR{~^0zY{#cxD>Rk6>v2xg+p9nHW3*#32(ct!2gO#EIKqK!TOq"
-    "n02JM^R*C9cr^aaxF1B8X7Eg?&50$C5+s{I@(R6EP|~kd2y9H{M-cv;!O(z~q5h~49^>kEzI3i1vUGY`sZ5)t%VRBmwh)JRzSPzB"
-    "-!=E9t$RwL%$E?fxRYRd@GZ7Ch&DsU9*tc27d*F5Bqi(h)CcU|OcPHe`dJAto{LLwMXOp3C6vX_0~sHzj|EplS(1?*c+r-F=`R;c"
-    "9B;LZT*w_rZ8Ce-*q4!(Y+Ug)ZY60|&ha6lI6ci^{g6<pHs!{cfS&j^k0E#hz-aPgi@fjSfUcg&^4Bcrj8i_4U<(9u#)gpyPQHFm"
-    "PEM*f!`Ejp7==S8Cbq5PddS-{00QaJL5df$Q|3a?0$#enAUZK$H*osG7K*+H@=GLL{{vo!LW9tB?w6lEA{Mj$TjcA|nH69zXbuPA"
-    "B~0k7S$(z%s}jV5ZP+0_4ulJj1SAL~V{6*@KAlnKkuGCgy5$pdM#ad{;YC|~Z^ATVN#3ba2(XXws-|`J46X_y<Hx#^9pMQJi}3WT"
-    "KPl!z>fg<Ns2_wa3htE;fO_oIHdWjWf&#Np{+r(=?KEI7bltrrJ**f(RkrZA?yy^7I}4#IWeBRB30b}w$)bFp9ijbM5Ml03qpmFh"
-    "LKX(!#~ZvZOJSysQ1YJxx?%3l`KFGWn#L+w7m{S5W6El8<nR$9aqY2*_(?TwhY}*UBXL#y)SUaUkZ%jQfAD4q;D5kM2=X#+_kI^r"
-    "nuyGmly0-bqohh!wK*1996D`p3L1kKH9Gh;YVQgV0xMc^yq32Y4Vc>1W(xT|Nt>_wVJmfb?gui^D+=YQuLj`_9%2ST-&9DV_0+8j"
-    "nIhP}Jhe40w(I;#(F@Nt^7G;+X3Z-2-KDlsV0zcxKZvKD1H7R!H0VUf-uI34569d%k1YIx-!&Br`WCCAP^5cO9bPT*saDke!i^H%"
-    "dr~(E%m^0&Ogc!4hiA=Jau1M6T~_Qkiy==GOPX=)eGVb<PzYDH)3~_7rOrNh#9@yg3=vE!^xl;khS16scn>cpeFxY{irRw%-28E>"
-    "(()n>COuP@eyH#hY;jS8mj_1GEhc}m<7Q;xk?!J-D)`NXT1+0x#&aWs=GrW2nzSbZ)<uGJYCoJuc*!Joq{#w3e8B}>thyyIUwIpb"
-    "kC2A?f#N(!5A?Ajm2)f-8ez)h+C5B(UE>9Edu1=#L9+fWfLOsTTxmdAH&LEb{%7K%i47xi#c@BU75q1M=c&bK$!NGN80Vy*yudzs"
-    "gv)<+$-p#X!<o?iiav0yGUyyo>iE`O|0Tfuco#1|g#}?#==@mCX3sr;(Uz{~IArg@uoRiSw&lB)5S@~QqJX$-GKV8ch9<@b#AE_W"
-    "k)ww!>BOtKoWzvvP$3q#({6tym2>RE<zwwtI-x5|&2e!&-C`NA)UNb({4yu;H?qcY!u@iTC$p)CyvB06N-I+X^&9ZEG93w!)+79E"
-    "tDCY`XY&>?g;unuf8*Ii2+l+WPr#KLgKh;o!!MS23z@xx*5Af0`N01|jiZXuayr--Y{zOksWAg`AaAfS^g#m(3l16+0im2VMfX_@"
-    "%CV>NFc)E@Q#rbeGf3R`r@;YR?{0F;PU+fx+9q0IwR_LT8GqPEIr|Qzb>W}@YaMJ@Yf=;)i!^7~Nr}g4QxrDF!-6787}8k=l_Lk!"
-    "x<q>eCiWn5HSgkJOmF?GEEd1$EisX6=0_+|@J~J*k>pDB3x@|E%pbW&1+yQHneNi4)Ep;V3>=gGTfE>oN=?~xl5!V2btJINU~kB5"
-    ">GCUFv~HrwK4|_6Z}M@3lQ=>7ajme(v<hKMCbRNuv!s9rC#=hVon^-(&$;s+zxP{PaP1J>r9e|oUN9_D6$M?2L*Ib-{+rtrH8bX("
-    "G-ii;jCTL=x#ZDhHfC2V^5dK4Y_h0=*K^a4o1e!{VOw<GU4m!_X=f|G(fhOA_j94X104ZgUA9~x4yNjQg;3hCmN92x(W$RYu3XK="
-    ")a-*}(MkZPew-N%D0+r|80LBzHq*QHlUMJ+Z9cMG%+Xnuvzd5O5x3P+JGB&tOJ*ym;E<>w1g#5RT93v*UrH1tvxO7!yc!Ds^2vKJ"
-    "EtQ6-s|iRIS*51{{=l7`mLh-Tn)>g=>=xP;O*(*i88Urn!NZ(nq&WC+wh#PKeNc~lc9=D77E<m)?>r|-O6IujOn`>tGdh80bxLIy"
-    "pVjq?`hmUTNyPlG<>g;;<&2`pCt4(&<`n|>aibDn54JCWs+>9#p#fcu0^9v~*-jw5oiSHY!d2o5De<T~J)<Q1OwJ>k8sm1xqy{&_"
-    "yu6;#k;F3yfB+__JBzDqp~M_&;W$RB9S%A$xkPTFGr0>UzqYp}i6UM-xpdhe$b$rr##pDB6~Y;w(X}P^bblh3VC&}ZYMq{9<C^2I"
-    "%Ra<8%$)D!F@UsxkYWgrYO|0hPAc)Z5R;FYWSTz3MWJ>u0OGs<m-eumQ)LVub2Ag&W#dBcgFq!=_DP+x=v+#c3mIOcb&oCIX$I=7"
-    "`%aoi(e4N6l_6)$h@8~oj*H7UcM+i_Tu=V36epBa!1Ryyq#gLM;!hg(q-JfW|M@aKyT|Ih7_T)Y<t^sxkkhFq!er|E$xxVFWr`{T"
-    "H67s~VQP7}{A6IU9gsUl$mIxj6%|}Tqptk1*2sw!^*Q`{9*<;%k^$vW@b}$zWwV<Ne<ypJNGLE{wq|lCq)sirK&#h&d}+%(&^i5+"
-    "Qj))>c{wmtb2*h1w0IZ$sRgz|Vk%Ey2m-nKXtDyi=pX^q)>z`+8}>s;6##xmmqLBi8gHiuZtlr+|5$CQ@#I_RQ&$GaVh1C#`zxX|"
-    "D>h&iez>*|5+W`n?yk)3G_4tJMVa1bk5*-^JI}bZ$Am<S2<!`OAJ?^jL`TR#|5R}ED>h?U`#!)GJ0z93FFi@&FRB^e+{vh{x}6Il"
-    "c6<<-!F`ZYsUq^au>Rk?R03#%gLE}k`5d+X0QIuNuxYx!ZAD%=o1c`|3khtk&e%Y49k*CPz%Dy-T7rnoL$TyWI<m?G20oPS9b$|d"
-    "0vA;$o}5Wv=JlJ_0Qif+ffuxqB-FED_b4i&i*GCBu-Qq?$_#IO@enw2EB;X({yiX@JAPpgx?Dg&{*RR=T;<9a+jVjq{vJ*#rt}^;"
-    "ltJYJn3P*R+ZSGmfj{610@;KS4d}#dLFd=si1@A`DVV8CG4WRp9b=McMX8JBoIGW5#0NTl*gu*gtjh=4JjafSao69owu-?$x+j=Q"
-    "<BgRnj*^`G>6;ub30OE^sCK-?=q8?lCRp9dC5`>}<Vc2RHedPw26$w1^wm)K)k#HOQ~|uqM+@0Zgl>m!l#s07X)E$qfa067;I+%}"
-    ">AiMwLF>~AmgW}I*`CrpZ=`&&9y*@Wy(3yF`5eG88i+51rJ$sf+@vi}Sls7o=QGC@_acp4C(X|GBYw(9f0s%ALDr&-@dEk3xx2$k"
-    "^evSl4**t0&N~yIG-IB*-A*%~{d}3XI^P^=hfD&!=Vh0E+$uaJG#&z*1MmgM9G~}izpE+k1g3+sqzIL**Qq#ynqMvEj*L}0ZsOy&"
-    "CM#SNhX7AY?i8b8jR_XFp}AWiUmf1uPv#u}G2QKTg~$+O9f$TmsLbjwWIJp~&CtJT>Zj)dQ+zsft@<f#RE^aV|4qVP|5+;^YaD&L"
-    "kZpCxZ7+GIHOL);5N6ssR7pQXD^a2Jt?w!-b$MO3%1h+`{@617FR<fE(7e8CqGZ`vFVSztFr|OMz*3A6KS{1mFsOyA_Wwooz!btX"
-    "bK?1}`8&sVyais2t$@aoV3Ok+U12bk+a!GwkE`<GuUhwLB}40T=lT{!OUQJxx6m7f9_KmmjU=+aDzhE`VYa-s7PHYJU<at-CH5j7"
-    "h~s1_vsrW@>K7B^2#t#ZO64qK$@AN<4<zyi*Ck}Ax(j2YFZ>hxgugrzgR@gq8v(sl{kjM?x+_|+djHorJbODq5FP~!XbT;qq-L(v"
-    "+8XnZc}blm^<G{&ws&0l&>~P#G4CHBNf&~14|Z8dzgZ2xG@)|#qR(+F9r7<|PJLuuktFOwS;b+Fx13a5gM!pH-^lb1!3hVT$jl?;"
-    "u4#a^?{|?ev6I0Ll@z$FA(x#Z({6>Pn@!0UbY`!qaIjOuiRZHl9Mi14J75N<PpA2{F_J`QpPVDjaq-UfO%K5dhTIp&LdL8CKLHF_"
-    "@QT=S)OE9H<5SzNpj;N<8-Uf3{+(^Ekg0WHMW`7Qb3X@03Hh_SgNMYJ8R&3%UG6UA<*T?l0UUH_P0Sp2CFBl;TIG{%8vDVP)8V*D"
-    "+OQSy+ki3~Cp$T!Ll2&iQqwTosmkZ`$%84qHDsr#cc>z-0}m=LMs156_pGMnz+jOQ$QX-`9tg}vBxBNN>xay&!?XX6*HGa=Wdal7"
-    "pM@Zf9;%$OwDAzMdGi{h(h3n5G%b3KJ~;CX>hfUY#U2@pQ)5<cIPDulD|!dl_v`}cH$Q@Hv?qQ`jk&MENL#sexQb4R2~<c{d&u@^"
-    "Gi8U&`#sx3MygymPxx@BKLFOU&w<|xX2D11wmSG-5vjqoel?gHa)rSSZg3g!cVpB%4_gX1<OnO{yLSF+iiA%+Kk<^d%}!S@hfj{^"
-    "iZ|L%<O2O~oB=^E^G8fiWWRVpOOXv<XYG>zDO9`l1|wU9Ko2dX=fpCl%Yu*pI!FD__d%tk?t-K60DV!3og~?OGZMa**sUhO=;_$F"
-    "{@yvK=Oac+OJrssH#V|3(i<H;*(jAz7WrQk_-WsBRI%;wIEG`gXF`fa5zr?^p2DbquIq`bvMy%wUHyRKYfgozwP%7GCQ-{k9Gw<j"
-    "D?SWvj(P2LbRfxQhrGL%64!;sE62o1qbttqO7`!<(7V*(2pTJyk;TW@v(|lmKvpC2q0b{poMa^zb%5F3iE^8?RYbVG$MTL!^b}Q?"
-    "HT6xDn677EO18G#uFTA->VjdvlSB6Vi`cP!mCh{Yg8eLi2W_m7fK3BM3~ZSXHL@hrx=U-B%Bk_E@~c_)!Xhp(u+OPH6Ra<+<?1Iz"
-    "Ak4};7PutsUJTrVDw1V*+1!)ASO@!!suN2!yebT!c9pB!zHGKm@p|T(woRh(=Fe6f2&;Pc8c3zJ=T-%^-8&+NYV#}gKPa<c?jQ3j"
-    "*V{U5I2KpKwz_8P)pmTAn5aLdVc40#D3WU-(7Mnv3#5kUc63OVZn9zw)@RqD*SD!M_AD1ew<dSNToxbZ2o$Vfr=|kq<8Y2sbNKY^"
-    "w*t1L5q~$x=m1&eP9z>5E#+}8kVsrR0Cknx%m_(?ig+-c0F4Td3=GOD3(mFZLY6U+{5n?7g=m+taZk<P0*FrImV18{9E@uir3Jan"
-    "-T`d@w?bC@)J4Hp@y`!gdFlUG6(L)fdT-SW;U|+-iW39<?jzaa#%bz>T3Iho$Tf$CKR$;aoxs#YWV}s9w&tEUgp<A2s3ZilpA969"
-    "SygpXHEzge?brvouWJ81eH@P<|ND65GYC(XDcDU7k|$RLt+4;n(nY`vD9O%J@dyaUj^^4)0uP*fTp?ff8(;CW52NNwzeV@)-+<k3"
-    "_<(Et6(_q<8I3M?se+*y9_h&X61!75U`04}_0Vk$ZWS89=38#DHY$!#_zGjuA{EP=1cmUw5;czwoE4ybB&E?LC+a+e>oMucJ|+q~"
-    "_m~d<PQvSdnLg;FAtP<5PHs{PXObSFHVo3#sSYM-h5B<(5jhLthKM4;MXAB)l70;~E=x&zkT#|S)(EJ4yS_<zUsb_4&P1WA9xtIM"
-    "=be+GZV+^E(zO#ZmPAj5$#pg?u+`zW2xp+6(&p|WTermbzMRYQ6TcFkF{Uv@ZpXe&Z9nTJz0bLmfD=3(uH~?y91&%dxlD|(3I49("
-    "1pUS6S()*6?82T{$4cUO4fdA*2A`3-d_Ushu1&C5adva#vWA-hxR?P($ZrRLn*V@;*o%|Z6NAt-P5=`);B>Jgp>#$im>Ey;{YVf<"
-    "qbKzgtpt$~r7}XLbZr4y*|E*rUO3vV^}0QYTU1_?xo+$EkY))Lny8o8-Hs-B^;u9LAsO&rV{KsBYl$ewZocrNcUuY?@(g^ltyhrp"
-    "@WBulNWqpBlE(LswjozetJl{)VeKi@@pmU!kX#AAjjz>V>lw07kyU%}5><mv|AuO#FJB4hOG*qRSmoajBc2XS9+3jhhO)k5(6OxN"
-    "e#aahtcxGuj0-jr?nD<j5inM4W9aXU>zS~c-44v)_^u!QgR1Na`wfyWbi9C?oP|e2WuLcvCEPp+LF_h-LYevnE2=)iyx8Lt7pi{6"
-    "U*i|bZE(q<$Nj+nitIX>{M~oXdRtI8M=MHo_nK)x2!t!#N;q|M2t~PWHbgn(p_?F`syEVgQKvObr~Y<#m6Ao1EQy%g$KRj|#L{w8"
-    "g;lzOXrXC_inEI%6P3GN@d0RT@c2L9HjCKhOO`44D?L*P5AJju$P9$U%Z-Ek^)g|K?(!cNhdPA2lB?M_S({jfioOw8^%;K}ycnc6"
-    "Ul`gUbz0K`b*9?<-OOg;VKX#S{;cdm#>phm{FyRT*gr~J;o3gnS>z-peyQ~ntJ{o<QY_o#=~QS}3bAv`#(k#68NRzk?u51tz4NYu"
-    "(%kG=j~C#g1n21=jx`G_f~|)9@t>FXG3)@ugZfxSvK1ZD=YKF?Tub5`IqWPCYBb+Mp)3Za9vNB%zKB01O@?AC4R|7IoA*9XV89BH"
-    "Ktqi?X#xmA;(NxfLeZPsEo=$j+3ynHl1VkMKZs)bRAMhpf|^0lM*#1?iwD{yXxR7N*tGzv0I$NEPsO6nLB)a-G9x(>#Sq_t8|w{7"
-    "*~7W02UENRU59jRI~jrYxZ;NQ+a`?}=cxGz;)(1p#)g<0AV04J>|JN7?8L_v@GKcB#-<pc^fY?<CQt)m;@9vx06Kd|l|04mqvObq"
-    "WvyG`w(fdup|Wj4mu6if0Z*ow3xpr*zp5s@cXm6}V&zu;B_|&8IKP+-1L0W2KE{V90nWFPD6@fJe-li-%Lm%=P50sIaV6Gp>u`=@"
-    "^+P!;h!p1vl8ULpLuBz~!YT}y*_iN^LT599wLTHHmuVk;;}Qv?%?igFYQAY$JhH=0jwlQz50d{g^T}k<do7=s7%{cs>1XPK7FxGN"
-    "#Wv8Bx)epG!5pc2-6aYb-*!1GBlb=<2fPA@R!ABnFQapl1$E^D#w}o}+KtAHvvF5r4-K=R)u|?`52A)gJ@qaQ5Ctfe{42NgsMyEx"
-    "a&5;o?qby=EfM@f?Xx*ks74ie%U@h4krAvge#T|an+jLIkFxWGqB{etPJ$wbd;G9IT(Tk5ohsjTfAu073ZX8tH;)44T<~M#4bq=H"
-    "f-#IDZQxX&j=De^s7*Fuow>|prWr+a``p#P*xuW{cK}2a%y8P36EBP^W+!fOFmx5lQ2nw6BvN3L-fV~f@C9#=1of>4)x%P<*Hbxa"
-    "U4+lRHq5Pik-RdXR1=t-*HNnyeS(~--!pBA8z1PfL$U*Ytg^km+Rk)|U@|(jqF2_U^Nqhmd*BH4oDsXqBjB}B6<F&@BYH;e(q<Z_"
-    "DYDNY;;ru1jsO3wq0pw;jOe0DAIn|-_~JXe>>zE4y;Ua3$G@NfXg7^89A!_)!-K=~O$C1VD~kS)*-Mz}v)t#W3h2XG*K7M$=-)6t"
-    "X>`f0mF<Lf<l>)qR(;7$KGDQzxD@Wp$>7~aBR=nyk@A?qD{7a5B4`pfUJO)|Q2ca#mRSQxXzWgL!P%l(^8KpQvu%}hGZm3$fi<5N"
-    "5~|@O4?!Ys8;(+?GVr2OwTq;kP}}H~eOcQtCv2PLq+KtjNJEN0W@1v$XfdTs2J*tdMxGPYPZfK>7j(zxRVS2pxAZ#Bq@3bO<;^?x"
-    "1z9EQE}*oE%j*!c>}WH}Q2<5CK#IEa!jM^C<5J=#1R%%&k{1H4ugH$AP4B%TmYK)nnZevN{N48U&#kM(XEdAt6KUtwq^NjX0pL(0"
-    "{wEl}Qw|ghKM52ZCa@vLkFQ6mO*tINejeg3##zWpj;e=jVg?2*I%;<`fh_~N9`G;C)BXO%>qm;ehF#Orb+8kpG>*7Tk1P`;uR=W7"
-    "^Bs=WTX-t*Oj7YD=qI(@9bzmxwv0=NL_t*aV9^H(_loS|Ew5?R@2oRMGOvYNxpH5PCQhvM_LT}~a0k93^Xw)u{7m%ld81hDynrCx"
-    "cwi5p-`kssgM-KFD``G%j-f3QBhcL&-6GI_h3Bc@&i#DG|4Et{VP45t>=St!VtKaM>w(3L=1$#4`zAr_3O;-9gQ1iWJ;6X;){Pu#"
-    "kes2D=(v*9nz~VO52yL|9%BV0_a_%!V+rbo@d<!AaOG<t=^T=41iArD7;ylgm~t0z0&A=sVS9gx2OsfXSNW9+Sa80rVyfF#^G;Zc"
-    "zM>Cd0KR5_ahuj2Vih)ODUWxi7mQ)cB?6BOvT!hSk7E_-!MDcsi*75F%w)Nim1;1(cpPoj(EMX%T4i^RK1cN=>lOj>+n1|M7X17l"
-    "!!`{ZHT&11434ChQpiW!^+fXBL`cU?zVraz+{huH?+;)LH(P~R0&EQQMl&l*J^iM2-me-WJu+z=*@(i`+DX1_2-ys{L1?}7swr0g"
-    "oZmMfM-bH`Z1RYxfbEuS4ywM0#^E=jP{Zg=Kfk|z{>RXJ;h@DptST?}s;Y*ADgjz34M4=&3z0|6+%v<wu)7JBnDrvh9^ez_r<!~S"
-    "XI>Ih*vr7l0L(gDMQgcsE#dJyAM3H7bI>D`S*;&jN2_U55JEH|s((=DwSf6o6+jxA^&tM>L~+t`xvipmO@?u2M6!SFc1^vM6A&{r"
-    "W!>_p#4O91ar=#ROIn*S-<qbqYmhy3VJPptzZ7f|E#s@e(z;sv#-kc7Z4SYm8ut&Vk`*m`ineq`T!F<BC5dk{(n~*caSmB;ZYKV8"
-    "xVRsPh-5d$ef16*#DBRzC7~T{osViE>cXilVDb&CF`qL=nmbxkX^O?6sXoS+=%OmhGMfE?uiEwD9bEj}x?dpJv*niwuB%&H5r@^S"
-    "pAgw2jL@=|Tz(5zMtqy~%yepdh$#M18KMh%Y@hiDo8XWLC01pmg6=8b&Y6hAE-`2DLAfnk26Yp^5V=E$wav2sD*mbR)UV`)6<Za6"
-    "{OnV?TPCv&m->dE)9o3dTJWqv($<B2_9=7}=?F$dPTUq00#&>7oM0<4<WWjK>6=I6h@>r4km5!vEe(iW>rK!V2E?Z`biY+OR2Lc;"
-    "_OHKG9JTFksiB8BcGK#!`rkLH76H8+>fybim5PWil`G15a*ESN{gX{+fy5%<J)%I1?{S}n@%gc8ZJl|7-D2=C@fqq|ETKqxCaZzY"
-    "v&ga3TMm6)*E=;KTk2&gF!RD4<S1;)(E2i~<Q>1Ao@fNdt^G)?LMJu*0E}i+Rqu=<#K230f=J^V;l*o@{v&*cM*;NFQP%-w7B^Am"
-    "o~ru{NG`0B5VvSHFDGgFFt@XyA);P|huv{~J{Tc>V6Gy6fgi*E32>*ti+iayEoGOdPD%JiiQ5qgo9;GPu&67kk9CK}SB{=Yqg~x("
-    "X};081$MoZ*%_m|7EGNtho$0D_(Na5z!&w{nPHRUjx0FWx5BcBbg~I0t&NjC`f1cRIjEOqwrm_2J01=&Bso2Fqd~?uR`4QrXDiC6"
-    "f|jCBI5QQqA!g5e0>-~WTe;qZkMi9&y}b1DuPeJ_;x0$e5Jl9JbsFz>m;pgIGc|Qsf;<rUc6H^Zxg@;Q#?yQY#cOx`F&aHv9z(dx"
-    "Hav){tgf={_WSUps6n1wnv{9<Z498~#WhZ+1o$91Y>pj3{*P?ozo0PV&3<)sBY=J&5`+qxCppC|9^6L<po*8IQN+fqrfZVYx}im0"
-    "ls;HDiqH9Y0ZS%`CeCsAC);|`9_2#81G4xC&@G8LOAPmxCAxq+55mY;fJW@C<W6_eXl>r56!9%By`HZW=(5#|`^MS+bz6P--`+fK"
-    ";kC1+H*>+Q$srJU3-t|GbZ)wkH;XW!2^)1tP9Y3t?Nbs^b+)I+te4@=<Nl>NOwE@UukB)pW6tv=9AT`sD#@Y&v;Ba(Ti~Pn1#gxo"
-    "ZL#5dh;fkIC0dv+gWfjqm^<(=oof9Ec1hvG)EmPbg)o0?Ws1+ATVaH%3fetH!c}BqTda{mln}t{Ov<6pbr6;_p!r4NiZyY^Qi%&j"
-    "bx9)R6PY<7=-DLW;p!fPn2UmNH@xS7sf+1ZC)?nH?x5E@<Og-M&hiv4!I{V{m<xPeyd07}zQekpd<Yfs5!W$x5A6p=6+dgTlip^r"
-    "s;!kHWaHmH<luN|$sAM%H?Jux-%zVVO=5B~WcKzgA;y*FkkUqc#!;DD$?bYsTP16F_3);hRk%M#XRqVV&gZ5qtAI;9YCmWhes$rc"
-    "w^1uDtl=8}0*BiQ5O+szQtHNDwES*Gfv>04q`V-uHk0ZeL-(31IycXb*5CuSmkMewK+uXh(8lVGMQL@4VRed0gOya?kcRJBZ9h#K"
-    "&0K9;!K=!k@rbv{3OLHMt3hJ+>*zf^lR*Kn&Cl6GpW)%KX*!f<Ult>HvWk9#qRtSAT>wR`hTIR`_qF>HX@zhEi-T?tKA9TCGCs+>"
-    "-~6I7zp6GmaqNI2s;*<pv-|`mmnmB&;0*9N<v*3sd!AO2J}0|!2^;sX03^Jgl)EJ-CDnO}zw&`a8cCkKSC*VF>+Ag9vt=daX)gA@"
-    "=wD^kMDN&A^q%~D2Zbx*<KTWiz&&W=;dCPHG|}*-P%0s=Xgqe3!O<SMZ`eHY*dPqCiN5_=@l%d)<^cOW`Et3sra`q@kL9aCnofg!"
-    "{VME;#~-=FCLqjDuB5M{`Q~6FdRhrX=&gKvm0mY%==pjv4|O(+<8COuG|@VGmyEG7e|B)CcMgch80Uz96!DRjq`rhpC?@ee<w<Qm"
-    ";5H)#0?$kNYQ-%9h%I8TgO|}7!g2oWUrKLF80CZqRP8;6;b-;O)==v80@PXCgcVJ9Us>mRc8dzban#R125q2cAeo2M+k+tHmCMi+"
-    "&fnih*Gj^INaAaxCqCek|HeB4vjqby6eU04!#tTPwAa@_$$#pYCoOzs)Br|-pG`ReVvaje4M<;~^5O_az?stCb+u{8$JK|5deb^j"
-    "lFpY9!@HrG3>Z?hC$XW9Nm+i}xF{sy71TFXhqN(s6Lw?k{Yy`X>u=ZeC|r>upfy-~ckVj{f|pF)KrVo2qW+zIf;5j~GRBQ<eYwhY"
-    "U*g2>wIyHugopSpkbJz!4JT^6;USIj6U(!eH?)$67Mt%JhOKTDtaunm(SyvuL|5R|J*}7h6N#ySpC3C;=yIXZqNTlVchljnz+pDN"
-    ">_6~VJp<UPw7W|mWhUqn%?rp>5DgI8C#^+0k_+ihKnF2m5=i8BmFI;PFx+0yB>MZ-MCJY&QOmB30+$Pin+A!sqFg$|{f^}J6fb?g"
-    "x)N=<|LY(6pxbG<3qAljp>zVPN-4u{6+RJ_sjIp~EY4|R%&#U>-2jQf8t%+PK&dp+I!g8m$WEArN{hm5a98e4Vrvbr{k@FBu$b{i"
-    "Sjo}lkDVdf$sku|)@Ggx-dR*gG#H}j8Y1<dnEH?agZ(c7bxB@EK~_)|L967(cNL%Vz!Nr(2v=t;9P4*g_X+r?MvGE2xrM&sZUpxV"
-    "&sXkM9Mi*$S3}zwdMne4b-M)`CyV8mwmDT4smc*atgcoYDSTr@vtaa|jJgmS0mG@cH`7N3ULrqR3U=$ItX8(N8tVo;g}=;9DN|d2"
-    "o3|t)3wbt0r5|Q}o(LvPM%-a=v<hZobZfNzoRIfMSc29ucG|qo#5<npr7+FMrP~v5Ec!$0xnMk_SJx|DE{NjW*m9Y3C4d$pBi9fl"
-    "50$xYt;b;cG=m=yYt%{I^u8S+EV6}wwHLT48gg|6V0>(%&k$j=*%rJVZkWy-JVa8DRNwD1&lPnrDF`watGt`36Hn+x@lh)lQHsNG"
-    "lk)l3ukdp8y&ld9Hzvcv5HsGHlmL!vr_=|tNYCE|ATMco+vxE{b-kKIWY+s*VSC@^*s-&egEx^Gf+W9QwwlEZpY=BuT|-y>Zx)7="
-    "sw__qYn|RDZVd9aE)tW0&50e!+xRkXi;8{SdMZMk0<Ym1zD`b{8BGX8v=t}<t&UjQ-Z07aMdxFlc5F0VVgGmw4KNxZX6m1dlKgN5"
-    "0AbQj+Ltsg%^mB8g~ge%%9}p#l0@+*+mT+D%iV8h^K{YD5Z!yfYh}&M!-nCOrySx#?CiOml;2X?JP9VjbXH$gBu7z&A->suyL?SR"
-    "i=wX4R;=N>PlqA#JrrC(4dlgBy&iJD(zog8Y_If;w%UR{TJH%Qhk3A(h;)5FhbR}uxuh+ke=6wyX<`%!oKZn2lPC%qq`u5>XHDyJ"
-    "Rj5UqPDx6hd^F3zS~5#X98^?jf+vHHuga`Aw4SJz{CKSOFyD^&{k=NK%Uk}>Ubrm-Vwq9b6BVLQKYNz*>_jaeB3V-rGEU?$V}xqn"
-    "laai$?!v$GSX@Dsh4|I-y0+>9rx(VWYO*5>=%a>Oy^`b59@uBkOZWyTf}vh3&Qxq`FCUS%5n(K1UE}3`X!Q0(-lK9v2g@e~cr8Z!"
-    "_b0mf(pd!t_5HJ`ax0vpUea8Opo5yQLpzMM!;lEG=Xl?MV^Tlrb5({Ejp?mIu|b3P7j=SDcZGQsxWCJ+asr^TWx;j2Tokt=m@S6&"
-    "^w<RzTZNe=;^RG-6AefTZxTnF$!J#!0DsX3CrerRS)3P<tzJM};(pv#f6|!57<J4$CTi6>!M0LXe2zC=52<1eI?||<JZH|;Qn6_o"
-    "0AaHJu%V@d%PTKWd09bO9BZl8JIoM-JJQ@j%8oR6<Q>h+_1J4iilY%R_wxTUf>*-fB$mMr#8Jgq+b}NlIs8d-k-DyjpX`Kh@M;j>"
-    ")k;NMS5i+|6JuZwX*h()ioh>gpVeei)6bs@g{+>sSL8FR=z-$#I_Pg_w{&hD)*?)d2$|+*tWap5efXTvB=R8p4AFFb$N9absI7j$"
-    "24v7+kNbJht@J}XXEbp1*)*P9_@{@yW_DyP)S*_e8Ph8km}bPCw}r<m|C7BQA79#VngtVj&J|hxGr#^8tX^tb=}c$CAGiClC9u?1"
-    "9v=3j8xaN-?SS?ol%|#6Q$QPo^YoYp?`(1kN@P+={Mziw2iDqiP|aPlt3B#J^O$R;A&rhivyN_f)1Q`JV`PWcg`ibDQF)FnoAL!z"
-    "q@;uv5*SZTAY35~cQ;nXQp1GpGR4_q{z3peM<nOn?3v<<vx*X;3u@`766*3c#=JH-?a)Vy>LbNrT>ix`1#(jEs)-EW*ZL0Ho4~L&"
-    "){;Zmg)>;Me!9l@*Zg+K(ZHs;rs(RJqG0%%7R&4Td)cJ>43w>|WIMzt<fhX^u#(Cx49>&9{~FHobh}gU{U+!Y;gd64by#WP0iC7~"
-    "0|KGNUEV#8zm(AmDg_%2KSkVDb;U!Xba`8$G~mMbwGAnj{b>P$xvtNNBZ{TZ@cr<)r>J_FXY^LsWF#q1Jp%{<#*2#$am4<3e(c8m"
-    "G248O$nkfACn{D`)e7Q#g|)n+7y|iFATO&EsDY07FxK(I<U=h6+$%%L6RCpUg0l@!?bBj(ZyGPK$oe`l$;@HJH!pL)?*){?4`o8C"
-    "OK9IfG;=i1O4F!I&osvh>((Ijkd=4Yuj+q>%}{aZr46IUYnCPX2k8Npm5z1ygt3>6)Q+J!DycM}K_Dm$F)-464^LhZlm1yEaFESA"
-    "=MIknN=U=Uz)^8_t?HwZJxQIWtB(ZxH!#11P0|>hoRh$pRdYy>oEOgp(GK?#n~n=j@Kqj5X6}WOu6b;6zXen;#UtK2b5mcE7K5(f"
-    ">q2)=o%3rTdF#GA>I^#@xAF>Q?VR<!gvNSn>*WepK`1#Peoo+%X93ZbB7KVTC9Uu)__rHaLS3Kw5b1Tn9ND%u0&9rSU8ertyrj!d"
-    "TmQ1#Kmjgu9_*cx!tJ_CMiJ$Ae6pfi=jHyZcOzPjUqjZ;EWxzr5I4(MCx2zn0EcR<h(lCCF2Ic-F@t89k-VzBy_ItBh}q<EMd}&&"
-    "hcThs)Neiekh*d;Pjgc~5T}zX)k+##4gh*I7z$f2sQCVOQB)EY2d6n9mI<p!(gWKF#k)O*-+e|PxpPRsj*yewD7|=K+c|bTN4&3M"
-    "oa8oCNp6l(IcQ{6WEDoLKvtni<ATvWsBog~bi#s58Ii8lA%{=sf?A~?IIiDdVY>fBhBo+4w2OjUXIP3R(9KPF;t;-U{1}XY?iE9m"
-    "eCw>PKVs_cB9d)%c9M=jg)$K|{uc@;8xzqEHebS!DRhVXtsbeCAcnqT&?bxr{mrs0OOEU+K)E5Vg{S89GFP?+n4Xc>=8YtoaRxsj"
-    "uXr8fE~>t1a;ZoRY9=-P5g_dPsjEbw{*otwYTPWueI*HGPb#o1uho(%VSct$(T4=YbQLFk|5x*G7g$n*n7c%ypWHbBkGAB<(l0O0"
-    "7m?s(h_Tdx&~QOKrtk1jA5fh0y1tFSXhQn!6<e5GfW;r3pY4{zY)CG57z^|c`Q4Zj*+wcDvZgB3Q@xk-CYO3NNh~z*`<P(#RH^^m"
-    "!e>mS=!%i{=qIPPRAxh>7EbFrO6Bi8Eg{<yCj*tK;)x1>N&9&Ll?$J^XqH#wjn`ot7s9FR_nNuJz6MRfa7txH2L7j`OojIrikwU|"
-    "6~iU+;F2xGJ>KD(&M*$|EGD3g##;ggg{&*SZ6+Z_G)AQQSb2=-MU7k?V|HhFF80;=dVGH8!R6VK{>oYCOt2rgwDgf|_MpbY99_XK"
-    "_X<$8jmT`%tPr2zR^ZJ79oLaJYP`>Yp9^*N|4EE!;dPn75}UJ0K=G`LVZ!j2GqM#O{R7m%KThb&^l1NNB54ojFAu$bPjV2U7Gl^-"
-    "7@IGEs&ZLF{{k8&*tC{;-b**}#c0a@E{S)UvbFnYv<ORpq1BPePWZHsN<gbpm6!-3kNhGim_b!+e4(eA&uKF3mgXN8VM42C%{G~="
-    "!Ob957qn5j=i-otKqwY-RGynMnCrYHBzx>9>0Ci7RN~QextP$<6Q3$%ol+V6Y+)ru8itnZj~Z_RaJdayltjRPnQjs(GSvPYeou)^"
-    "h51SOgn+lLygR6=AjJ"
-)
+import base64
+import contextlib
+import datetime
+import fcntl
+import grp
+import json
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+import uuid
 
-def _boot():
-    _k = _h.pbkdf2_hmac("sha256", _A + b"Script by Terousd" + _B, _S, 20000, dklen=32)
-    if not _m.compare_digest(_m.new(_k, _S + _P, _h.sha256).digest(), _M):
-        _s.stderr.write("Integrity check failed: unauthorized modification.\n")
-        _s.exit(1)
-    _ks = bytearray()
-    _i = 0
-    while len(_ks) < len(_P):
-        _ks.extend(_h.sha256(_k + _i.to_bytes(4, "big")).digest())
-        _i += 1
-    _src = _z.decompress(bytes(_x ^ _y for _x, _y in zip(_P, _ks[:len(_P)]))).decode("utf-8")
-    if "Terousd" not in _src:
-        _s.stderr.write("Integrity check failed: missing attribution.\n")
-        _s.exit(1)
-    exec(compile(_src, "<slowdns_menu.core>", "exec"), globals())
+BASE_DIR = "/etc/slowdns-v2ray"
+LOCK_FILE = os.path.join(BASE_DIR, ".state.lock")
+CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
+USERS_FILE = os.path.join(BASE_DIR, "users.json")
+PRIVKEY_FILE = os.path.join(BASE_DIR, "server.key")
+PUBKEY_FILE = os.path.join(BASE_DIR, "server.pub")
+QXKEY_FILE = os.path.join(BASE_DIR, "server.qxkey")
+BACKUP_DIR = "/root/backups"
+XRAY_BIN = "/usr/local/bin/xray"
+XRAY_CONFIG = "/usr/local/etc/xray/config.json"
+DNSTT_BIN = "/usr/local/bin/dnstt-server"
+QXDNSTT_BIN = "/usr/local/bin/qxdnstt-server"
+DNSTT_SERVICE = "/etc/systemd/system/dnstt-server.service"
+XRAY_DROPIN_DIR = "/etc/systemd/system/xray.service.d"
+XRAY_BOOST_DROPIN = os.path.join(XRAY_DROPIN_DIR, "boost.conf")
+SYSCTL_BOOST_FILE = "/etc/sysctl.d/99-slowdns-v2ray.conf"
+AUTOREBOOT_CRON = "/etc/cron.d/slowdns-v2ray-autoreboot"
+AUTOREBOOT_LOG = "/var/log/slowdns-autoreboot.log"
 
-_boot()
-del _boot, _S, _A, _B, _M, _P
+WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+VALID_INTERVAL_HOURS = (1, 2, 3, 4, 6, 8, 12, 24)
+
+DEFAULT_CONFIG = {
+    "server_ip": "",
+    "ns_domain": "",
+    "a_domain": "",
+    "slowdns_port": 53,
+    "udp53_redirect": False,
+    "v2ray_bind": "0.0.0.0",
+    "v2ray_port": 80,
+    "vless_ws_port": 10001,
+    "vmess_ws_port": 10002,
+    "vmess_tcp_port": 10003,
+    "api_port": 10085,
+    "vless_ws_path": "/vless",
+    "vmess_ws_path": "/vmess",
+    "dns_mtu": 1232,
+    "slowdns_mode": "qx",
+    "auto_disable_expired": True,
+    "tweak_profile": "normal",
+    "auto_reboot": {
+        "enabled": False,
+        "mode": "daily",
+        "hour": 4,
+        "minute": 0,
+        "interval_hours": 12,
+        "weekday": 0,
+        "soft_only": False,
+    },
+}
+
+TWEAK_PROFILES = {
+    "normal": {
+        "label": "Normal",
+        "desc": "Balanced & stable for all ISPs (MTU 1100, 16MB buffers, BBR + FQ)",
+        "dns_mtu": 1100,
+        "dnstt_nice": 0,
+        "dnstt_nofile": 65535,
+        "xray_nice": 0,
+        "sysctl": {
+            "net.core.default_qdisc": "fq",
+            "net.ipv4.tcp_congestion_control": "bbr",
+            "net.core.rmem_max": "16777216",
+            "net.core.wmem_max": "16777216",
+            "net.core.rmem_default": "2097152",
+            "net.core.wmem_default": "2097152",
+            "net.core.netdev_max_backlog": "4096",
+            "net.core.somaxconn": "4096",
+            "net.core.optmem_max": "32768",
+            "net.ipv4.udp_rmem_min": "8192",
+            "net.ipv4.udp_wmem_min": "8192",
+            "net.ipv4.tcp_rmem": "4096 131072 16777216",
+            "net.ipv4.tcp_wmem": "4096 65536 16777216",
+            "net.ipv4.tcp_fastopen": "3",
+            "net.ipv4.tcp_slow_start_after_idle": "1",
+            "net.ipv4.tcp_mtu_probing": "1",
+            "net.ipv4.tcp_tw_reuse": "1",
+            "net.ipv4.tcp_fin_timeout": "30",
+            "net.ipv4.tcp_keepalive_time": "300",
+            "net.ipv4.tcp_keepalive_intvl": "30",
+            "net.ipv4.tcp_keepalive_probes": "5",
+            "net.ipv4.tcp_sack": "1",
+            "net.ipv4.ip_local_port_range": "10240 65535",
+        },
+    },
+    "fast": {
+        "label": "Fast",
+        "desc": "High speed & low latency (MTU 1200, 25MB buffers, Nice -5)",
+        "dns_mtu": 1200,
+        "dnstt_nice": -5,
+        "dnstt_nofile": 131072,
+        "xray_nice": -3,
+        "sysctl": {
+            "net.core.default_qdisc": "fq",
+            "net.ipv4.tcp_congestion_control": "bbr",
+            "net.core.rmem_max": "26214400",
+            "net.core.wmem_max": "26214400",
+            "net.core.rmem_default": "4194304",
+            "net.core.wmem_default": "4194304",
+            "net.core.netdev_max_backlog": "16384",
+            "net.core.somaxconn": "8192",
+            "net.core.optmem_max": "65536",
+            "net.ipv4.udp_rmem_min": "16384",
+            "net.ipv4.udp_wmem_min": "16384",
+            "net.ipv4.udp_mem": "65536 131072 262144",
+            "net.ipv4.tcp_rmem": "4096 131072 26214400",
+            "net.ipv4.tcp_wmem": "4096 65536 26214400",
+            "net.ipv4.tcp_fastopen": "3",
+            "net.ipv4.tcp_slow_start_after_idle": "0",
+            "net.ipv4.tcp_mtu_probing": "1",
+            "net.ipv4.tcp_notsent_lowat": "16384",
+            "net.ipv4.tcp_tw_reuse": "1",
+            "net.ipv4.tcp_fin_timeout": "20",
+            "net.ipv4.tcp_keepalive_time": "120",
+            "net.ipv4.tcp_keepalive_intvl": "15",
+            "net.ipv4.tcp_keepalive_probes": "4",
+            "net.ipv4.tcp_sack": "1",
+            "net.ipv4.tcp_retries2": "10",
+            "net.ipv4.ip_local_port_range": "10240 65535",
+        },
+    },
+    "superfast": {
+        "label": "Super Fast",
+        "desc": "Maximum throughput & burst speed (MTU 1232, 32MB buffers, Nice -10)",
+        "dns_mtu": 1232,
+        "dnstt_nice": -10,
+        "dnstt_nofile": 262144,
+        "xray_nice": -5,
+        "sysctl": {
+            "net.core.default_qdisc": "fq",
+            "net.ipv4.tcp_congestion_control": "bbr",
+            "net.core.rmem_max": "33554432",
+            "net.core.wmem_max": "33554432",
+            "net.core.rmem_default": "8388608",
+            "net.core.wmem_default": "8388608",
+            "net.core.netdev_max_backlog": "32768",
+            "net.core.somaxconn": "16384",
+            "net.core.optmem_max": "131072",
+            "net.ipv4.udp_rmem_min": "32768",
+            "net.ipv4.udp_wmem_min": "32768",
+            "net.ipv4.udp_mem": "131072 262144 524288",
+            "net.ipv4.tcp_rmem": "4096 262144 33554432",
+            "net.ipv4.tcp_wmem": "4096 131072 33554432",
+            "net.ipv4.tcp_fastopen": "3",
+            "net.ipv4.tcp_slow_start_after_idle": "0",
+            "net.ipv4.tcp_mtu_probing": "1",
+            "net.ipv4.tcp_notsent_lowat": "16384",
+            "net.ipv4.tcp_tw_reuse": "1",
+            "net.ipv4.tcp_fin_timeout": "15",
+            "net.ipv4.tcp_keepalive_time": "60",
+            "net.ipv4.tcp_keepalive_intvl": "10",
+            "net.ipv4.tcp_keepalive_probes": "4",
+            "net.ipv4.tcp_sack": "1",
+            "net.ipv4.tcp_retries2": "8",
+            "net.ipv4.ip_local_port_range": "10240 65535",
+        },
+    },
+}
+
+PORT_FIELDS = [
+    ("slowdns_port", "SlowDNS (dnstt)", "udp", "*", "Public DNS tunnel listener"),
+    ("v2ray_port", "V2Ray Main Entry", "tcp", "*", "Public VLESS/VMess entry & SlowDNS target"),
+    ("vless_ws_port", "VLESS WS Fallback", "tcp", "127.0.0.1", "Internal fallback (VLESS WS)"),
+    ("vmess_ws_port", "VMess WS Fallback", "tcp", "127.0.0.1", "Internal fallback (VMess WS)"),
+    ("vmess_tcp_port", "VMess TCP Fallback", "tcp", "127.0.0.1", "Internal default fallback"),
+    ("api_port", "Xray Stats API", "tcp", "127.0.0.1", "Internal Xray gRPC stats API"),
+]
+
+PORT_ALIASES = {
+    "slowdns": "slowdns_port", "slowdns_port": "slowdns_port", "dns": "slowdns_port",
+    "v2ray": "v2ray_port", "v2ray_port": "v2ray_port", "xray": "v2ray_port", "main": "v2ray_port",
+    "vless_ws": "vless_ws_port", "vless_ws_port": "vless_ws_port",
+    "vmess_ws": "vmess_ws_port", "vmess_ws_port": "vmess_ws_port",
+    "vmess_tcp": "vmess_tcp_port", "vmess_tcp_port": "vmess_tcp_port",
+    "api": "api_port", "api_port": "api_port",
+}
+
+_LOCK_DEPTH = 0
+
+
+def ensure_root():
+    if os.geteuid() != 0:
+        print("Error: Please run as root (sudo menu).", file=sys.stderr)
+        sys.exit(1)
+
+
+@contextlib.contextmanager
+def state_lock():
+    """Re-entrant cross-process exclusive lock for /etc/slowdns-v2ray mutations."""
+    global _LOCK_DEPTH
+    if _LOCK_DEPTH > 0:
+        _LOCK_DEPTH += 1
+        try:
+            yield
+        finally:
+            _LOCK_DEPTH -= 1
+        return
+    os.makedirs(BASE_DIR, exist_ok=True)
+    fh = open(LOCK_FILE, "a+", encoding="utf-8")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        _LOCK_DEPTH = 1
+        yield
+    finally:
+        _LOCK_DEPTH = 0
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
+
+
+def find_bin(name, fallbacks=()):
+    p = shutil.which(name)
+    if p:
+        return p
+    for fb in fallbacks:
+        if os.path.exists(fb):
+            return fb
+    return name
+
+
+def get_os_pretty():
+    try:
+        with open("/etc/os-release", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("PRETTY_NAME="):
+                    return line.split("=", 1)[1].strip().strip('"')
+    except Exception:
+        pass
+    return "Linux"
+
+
+def is_bbr_available():
+    try:
+        subprocess.run(["modprobe", "tcp_bbr"], capture_output=True)
+        with open("/proc/sys/net/ipv4/tcp_available_congestion_control", "r", encoding="utf-8") as f:
+            return "bbr" in f.read().split()
+    except Exception:
+        return False
+
+
+def get_mem_info():
+    info = {}
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 2:
+                    info[parts[0].rstrip(":")] = int(parts[1]) * 1024
+    except Exception:
+        pass
+    mt = info.get("MemTotal", 0)
+    ma = info.get("MemAvailable", 0)
+    st = info.get("SwapTotal", 0)
+    sf = info.get("SwapFree", 0)
+    return max(0, mt - ma), mt, max(0, st - sf), st
+
+
+def get_mem_summary():
+    mu, mt, su, st = get_mem_info()
+    return f"RAM {format_bytes(mu)}/{format_bytes(mt)} | Swap {format_bytes(su)}/{format_bytes(st)}"
+
+
+def format_bytes(num_bytes):
+    num = float(max(0, num_bytes or 0))
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if num < 1024.0 or unit == "TB":
+            return f"{int(num)}B" if unit == "B" else f"{num:.2f}{unit}"
+        num /= 1024.0
+    return f"{num:.2f}TB"
+
+
+def format_quota(quota_gb):
+    try:
+        q = float(quota_gb or 0)
+    except (TypeError, ValueError):
+        return "Unlimited"
+    if q <= 0:
+        return "Unlimited"
+    return f"{int(q)}GB" if q.is_integer() else f"{q:.2f}GB"
+
+
+def validate_username(username):
+    if not username or not re.match(r"^[A-Za-z0-9_-]{2,32}$", username):
+        raise ValueError("Invalid username. Use 2-32 letters, numbers, '-' or '_'.")
+    return username
+
+
+def validate_port_number(port_val):
+    try:
+        p = int(port_val)
+    except (TypeError, ValueError):
+        raise ValueError("Port must be an integer between 1 and 65535.")
+    if not (1 <= p <= 65535):
+        raise ValueError("Port must be between 1 and 65535.")
+    return p
+
+
+def parse_hhmm(raw):
+    m = re.match(r"^(\d{1,2}):(\d{2})$", raw.strip())
+    if not m:
+        raise ValueError("Use 24-hour HH:MM format (e.g. 04:00).")
+    hh, mm = int(m.group(1)), int(m.group(2))
+    if not (0 <= hh <= 23 and 0 <= mm <= 59):
+        raise ValueError("Hour must be 0-23 and minute 0-59.")
+    return hh, mm
+
+
+def load_json(path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json_atomic(path, data, mode=0o600):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp_")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+        os.chmod(tmp_path, mode)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def load_config():
+    cfg = dict(DEFAULT_CONFIG)
+    cfg["auto_reboot"] = dict(DEFAULT_CONFIG["auto_reboot"])
+    loaded = load_json(CONFIG_FILE, {})
+    if isinstance(loaded, dict):
+        ar = loaded.get("auto_reboot")
+        cfg.update(loaded)
+        merged_ar = dict(DEFAULT_CONFIG["auto_reboot"])
+        if isinstance(ar, dict):
+            merged_ar.update(ar)
+        cfg["auto_reboot"] = merged_ar
+    return cfg
+
+
+def normalize_user(u):
+    u.setdefault("protocol", "both")
+    u.setdefault("created", datetime.date.today().isoformat())
+    u.setdefault("expires", "unlimited")
+    u.setdefault("enabled", True)
+    u.setdefault("quota_gb", 0)
+    u.setdefault("used_bytes", 0)
+    u.setdefault("disable_reason", "")
+    return u
+
+
+def load_users():
+    return [normalize_user(dict(u)) for u in load_json(USERS_FILE, [])]
+
+
+def get_pubkey():
+    if os.path.exists(PUBKEY_FILE):
+        with open(PUBKEY_FILE, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    return "(not generated)"
+
+
+def get_qxkey():
+    if os.path.exists(QXKEY_FILE):
+        with open(QXKEY_FILE, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    return "(not generated)"
+
+
+def ensure_qxkey():
+    if os.path.exists(QXKEY_FILE) and len(get_qxkey()) == 64:
+        return get_qxkey()
+    return rotate_qxkey()
+
+
+def rotate_qxkey():
+    os.makedirs(BASE_DIR, exist_ok=True)
+    if os.path.isfile(QXDNSTT_BIN):
+        subprocess.run([QXDNSTT_BIN, "-gen-qx-key", "-qxkey-file", QXKEY_FILE], check=True)
+    else:
+        key_hex = os.urandom(32).hex()
+        with open(QXKEY_FILE, "w", encoding="utf-8") as f:
+            f.write(key_hex + "\n")
+    ensure_dnstt_user_and_perms()
+    return get_qxkey()
+
+
+def is_user_expired(user, today=None):
+    exp = user.get("expires", "unlimited")
+    if not exp or exp == "unlimited":
+        return False
+    today = today or datetime.date.today()
+    try:
+        return today > datetime.date.fromisoformat(exp)
+    except ValueError:
+        return False
+
+
+def is_user_over_quota(user, extra_bytes=0):
+    try:
+        q = float(user.get("quota_gb", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    if q <= 0:
+        return False
+    return (int(user.get("used_bytes", 0) or 0) + int(extra_bytes or 0)) >= int(q * (1024 ** 3))
+
+
+def days_remaining(user):
+    exp = user.get("expires", "unlimited")
+    if not exp or exp == "unlimited":
+        return "Unlimited"
+    try:
+        delta = (datetime.date.fromisoformat(exp) - datetime.date.today()).days
+        return f"Expired ({abs(delta)}d)" if delta < 0 else ("Today" if delta == 0 else f"{delta}d")
+    except ValueError:
+        return exp
+
+
+def is_service_active(name):
+    sc = shutil.which("systemctl")
+    if not sc:
+        return False
+    res = subprocess.run([sc, "is-active", name], capture_output=True, text=True)
+    return res.stdout.strip() == "active"
+
+
+def is_ufw_active():
+    if not shutil.which("ufw"):
+        return False
+    res = subprocess.run(["ufw", "status"], capture_output=True, text=True)
+    return "Status: active" in res.stdout
+
+
+def get_listening_sockets():
+    sockets = []
+    if not shutil.which("ss"):
+        return sockets
+    res = subprocess.run(["ss", "-tulnpH"], capture_output=True, text=True)
+    for line in res.stdout.splitlines():
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        proto = parts[0].lower()
+        if proto not in ("tcp", "udp") or ":" not in parts[4]:
+            continue
+        addr, port_str = parts[4].rsplit(":", 1)
+        if not port_str.isdigit():
+            continue
+        m = re.search(r'\(\("([^"]+)"', line)
+        sockets.append({"proto": proto, "local_addr": addr, "port": int(port_str), "proc": m.group(1) if m else "unknown"})
+    return sockets
+
+
+def find_port_conflict(proto, port, ignore_procs=()):
+    for s in get_listening_sockets():
+        if s["proto"] == proto and s["port"] == port and s["proc"] not in ignore_procs:
+            return s["proc"]
+    return None
+
+
+def get_ssh_ports():
+    """Detect active/configured SSH ports across Ubuntu (ssh.socket) and Debian (sshd)."""
+    ports = set()
+    sshd_bin = find_bin("sshd", ("/usr/sbin/sshd", "/sbin/sshd"))
+    try:
+        res = subprocess.run([sshd_bin, "-T"], capture_output=True, text=True, timeout=3)
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                p = line.strip().split()
+                if len(p) == 2 and p[0].lower() == "port" and p[1].isdigit():
+                    ports.add(int(p[1]))
+    except Exception:
+        pass
+    if not ports:
+        files = ["/etc/ssh/sshd_config"]
+        d_dir = "/etc/ssh/sshd_config.d"
+        if os.path.isdir(d_dir):
+            files.extend(os.path.join(d_dir, fn) for fn in sorted(os.listdir(d_dir)) if fn.endswith(".conf"))
+        for cf in files:
+            if os.path.exists(cf):
+                try:
+                    with open(cf, "r", encoding="utf-8", errors="ignore") as f:
+                        for line in f:
+                            m = re.match(r"^\s*Port\s+(\d+)\b", line, re.IGNORECASE)
+                            if m:
+                                ports.add(int(m.group(1)))
+                except Exception:
+                    pass
+    if not ports:
+        for s in get_listening_sockets():
+            if s["proto"] == "tcp" and s["proc"] == "sshd":
+                ports.add(s["port"])
+    return ports or {22}
+
+
+def free_udp53_systemd_resolved():
+    if find_port_conflict("udp", 53, ignore_procs=("dnstt-server",)) != "systemd-resolve":
+        return False
+    drop_dir = "/etc/systemd/resolved.conf.d"
+    os.makedirs(drop_dir, exist_ok=True)
+    with open(os.path.join(drop_dir, "99-slowdns-nostub.conf"), "w", encoding="utf-8") as f:
+        f.write("[Resolve]\nDNS=1.1.1.1 8.8.8.8\nDNSStubListener=no\n")
+    try:
+        if "stub-resolv.conf" in os.path.realpath("/etc/resolv.conf"):
+            os.unlink("/etc/resolv.conf")
+            if os.path.exists("/run/systemd/resolve/resolv.conf"):
+                os.symlink("/run/systemd/resolve/resolv.conf", "/etc/resolv.conf")
+            else:
+                with open("/etc/resolv.conf", "w", encoding="utf-8") as rf:
+                    rf.write("nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+    except Exception:
+        pass
+    subprocess.run([find_bin("systemctl"), "restart", "systemd-resolved"], capture_output=True)
+    time.sleep(0.5)
+    return True
+
+
+def ensure_dnstt_user_and_perms():
+    try:
+        pwd.getpwnam("dnstt")
+    except KeyError:
+        subprocess.run(
+            [find_bin("useradd", ("/usr/sbin/useradd", "/sbin/useradd")), "--system", "--no-create-home", "--shell", "/usr/sbin/nologin", "dnstt"],
+            capture_output=True,
+        )
+    try:
+        gid = grp.getgrnam("dnstt").gr_gid
+    except KeyError:
+        return False
+    if os.path.isdir(BASE_DIR):
+        os.chown(BASE_DIR, 0, gid)
+        os.chmod(BASE_DIR, 0o750)
+    if os.path.exists(PRIVKEY_FILE):
+        os.chown(PRIVKEY_FILE, 0, gid)
+        os.chmod(PRIVKEY_FILE, 0o640)
+    if os.path.exists(QXKEY_FILE):
+        os.chown(QXKEY_FILE, 0, gid)
+        os.chmod(QXKEY_FILE, 0o640)
+    if os.path.exists(USERS_FILE):
+        os.chown(USERS_FILE, 0, 0)
+        os.chmod(USERS_FILE, 0o600)
+    return True
+
+
+def query_xray_user_stats(cfg=None, reset=False):
+    cfg = cfg or load_config()
+    api_port = int(cfg.get("api_port", 10085))
+    cmd = [XRAY_BIN, "api", "statsquery", f"--server=127.0.0.1:{api_port}", "-pattern", "user>>>"]
+    if reset:
+        cmd.append("-reset")
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=4)
+        if res.returncode != 0 or not res.stdout.strip():
+            return {}
+        data = json.loads(res.stdout)
+    except Exception:
+        return {}
+    out = {}
+    for entry in data.get("stat", []) or []:
+        m = re.match(r"^user>>>([^>@]+)@[^>]+>>>traffic>>>(uplink|downlink)$", entry.get("name", ""))
+        if not m:
+            continue
+        val = int(entry.get("value", 0) or 0)
+        b = out.setdefault(m.group(1), {"up": 0, "down": 0, "total": 0})
+        b["up" if m.group(2) == "uplink" else "down"] += val
+        b["total"] = b["up"] + b["down"]
+    return out
+
+
+def query_xray_online_users(cfg=None):
+    cfg = cfg or load_config()
+    api_port = int(cfg.get("api_port", 10085))
+    online = {}
+    try:
+        res = subprocess.run([XRAY_BIN, "api", "statsonlineiplist", f"--server=127.0.0.1:{api_port}", "-all"], capture_output=True, text=True, timeout=4)
+        if res.returncode == 0 and res.stdout.strip():
+            data = json.loads(res.stdout)
+            umap = data.get("users") or data.get("ips") or {}
+            if isinstance(umap, dict):
+                for email, info in umap.items():
+                    uname = email.split("@", 1)[0]
+                    b = online.setdefault(uname, {"count": 0, "ips": []})
+                    if isinstance(info, dict):
+                        ips_d = info.get("ips") if isinstance(info.get("ips"), dict) else info
+                        for k in ips_d.keys():
+                            if k not in ("ips", "traffic") and k not in b["ips"]:
+                                b["ips"].append(k)
+                        b["count"] = len(b["ips"])
+            if online:
+                return online
+    except Exception:
+        pass
+    try:
+        for u in load_users():
+            if not u.get("enabled", True):
+                continue
+            uname = u["username"]
+            for proto in ("vless", "vmess"):
+                r = subprocess.run([XRAY_BIN, "api", "statsonline", f"--server=127.0.0.1:{api_port}", "-email", f"{uname}@{proto}"], capture_output=True, text=True, timeout=2)
+                if r.returncode == 0 and r.stdout.strip():
+                    val = int(json.loads(r.stdout).get("stat", {}).get("value", 0) or 0)
+                    if val > 0:
+                        online.setdefault(uname, {"count": 0, "ips": []})["count"] += val
+    except Exception:
+        pass
+    return online
+
+
+def flush_stats_into_users(cfg, users):
+    live = query_xray_user_stats(cfg, reset=True)
+    if not live:
+        return False
+    changed = False
+    for u in users:
+        st = live.get(u["username"])
+        if st and st["total"] > 0:
+            u["used_bytes"] = int(u.get("used_bytes", 0) or 0) + st["total"]
+            changed = True
+    return changed
+
+
+def build_xray_config(cfg, users):
+    today = datetime.date.today()
+    vless_c, vmess_c = [], []
+    for u in users:
+        if not u.get("enabled", True) or is_user_expired(u, today) or is_user_over_quota(u):
+            continue
+        p = u.get("protocol", "both")
+        if p in ("vless", "both"):
+            vless_c.append({"id": u["uuid"], "level": 0, "email": f"{u['username']}@vless"})
+        if p in ("vmess", "both"):
+            vmess_c.append({"id": u["uuid"], "alterId": 0, "level": 0, "email": f"{u['username']}@vmess"})
+    v2_bind = cfg.get("v2ray_bind", "0.0.0.0")
+    if v2_bind not in ("0.0.0.0", "127.0.0.1"):
+        v2_bind = "0.0.0.0"
+    port = int(cfg.get("v2ray_port", 80))
+    entry_listen = v2_bind
+    entry_port = port
+    vl_p = int(cfg.get("vless_ws_port", 10001))
+    vm_wp = int(cfg.get("vmess_ws_port", 10002))
+    vm_tp = int(cfg.get("vmess_tcp_port", 10003))
+    api_p = int(cfg.get("api_port", 10085))
+    vl_path = cfg.get("vless_ws_path", "/vless")
+    vm_path = cfg.get("vmess_ws_path", "/vmess")
+    sniff = {"enabled": True, "destOverride": ["http", "tls", "quic"]}
+    return {
+        "log": {"loglevel": "warning"},
+        "stats": {},
+        "api": {"tag": "api", "services": ["StatsService"]},
+        "policy": {
+            "levels": {"0": {"statsUserUplink": True, "statsUserDownlink": True, "statsUserOnline": True}},
+            "system": {"statsInboundUplink": True, "statsInboundDownlink": True},
+        },
+        "inbounds": [
+            {"tag": "api", "listen": "127.0.0.1", "port": api_p, "protocol": "dokodemo-door", "settings": {"address": "127.0.0.1"}},
+            {
+                "tag": "vless-entry", "listen": entry_listen, "port": entry_port, "protocol": "vless", "sniffing": sniff,
+                "settings": {"clients": vless_c, "decryption": "none", "fallbacks": [{"path": vl_path, "dest": vl_p}, {"path": vm_path, "dest": vm_wp}, {"dest": vm_tp}]},
+                "streamSettings": {"network": "tcp"},
+            },
+            {"tag": "vless-ws", "listen": "127.0.0.1", "port": vl_p, "protocol": "vless", "sniffing": sniff, "settings": {"clients": vless_c, "decryption": "none"}, "streamSettings": {"network": "ws", "wsSettings": {"path": vl_path}}},
+            {"tag": "vmess-ws", "listen": "127.0.0.1", "port": vm_wp, "protocol": "vmess", "sniffing": sniff, "settings": {"clients": vmess_c}, "streamSettings": {"network": "ws", "wsSettings": {"path": vm_path}}},
+            {"tag": "vmess-tcp", "listen": "127.0.0.1", "port": vm_tp, "protocol": "vmess", "sniffing": sniff, "settings": {"clients": vmess_c}, "streamSettings": {"network": "tcp"}},
+        ],
+        "outbounds": [{"tag": "direct", "protocol": "freedom"}, {"tag": "blocked", "protocol": "blackhole"}],
+        "routing": {
+            "domainStrategy": "AsIs",
+            "rules": [
+                {"type": "field", "inboundTag": ["api"], "outboundTag": "api"},
+                {"type": "field", "protocol": ["bittorrent"], "outboundTag": "blocked"},
+                {
+                    "type": "field",
+                    "ip": ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10"],
+                    "outboundTag": "blocked",
+                },
+            ],
+        },
+    }
+
+
+def sync_xray(cfg=None, users=None, restart=True, flush_stats=True):
+    cfg = cfg or load_config()
+    users = load_users() if users is None else users
+    xray_cfg = build_xray_config(cfg, users)
+    os.makedirs(os.path.dirname(XRAY_CONFIG), exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(XRAY_CONFIG), prefix=".xray_tmp_", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(xray_cfg, f, indent=2)
+            f.write("\n")
+        os.chmod(tmp_path, 0o644)
+        test = subprocess.run([XRAY_BIN, "run", "-test", "-c", tmp_path], capture_output=True, text=True)
+        if test.returncode != 0:
+            raise RuntimeError(f"Xray config validation failed:\n{test.stderr or test.stdout}")
+        if restart and flush_stats and is_service_active("xray"):
+            try:
+                flush_stats_into_users(cfg, users)
+            except Exception:
+                pass
+        os.replace(tmp_path, XRAY_CONFIG)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+    if restart:
+        res = subprocess.run([find_bin("systemctl"), "restart", "xray"], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"Failed to restart xray: {res.stderr or res.stdout}")
+
+
+def clear_udp53_redirects():
+    ipt = shutil.which("iptables")
+    if not ipt:
+        return
+    res = subprocess.run([ipt, "-t", "nat", "-S", "PREROUTING"], capture_output=True, text=True)
+    for line in res.stdout.splitlines():
+        if "--dport 53" in line and "-j REDIRECT" in line and "-p udp" in line:
+            subprocess.run([ipt, "-t", "nat"] + line.replace("-A ", "-D ", 1).split(), capture_output=True)
+
+
+def update_dnstt_service(cfg, restart=True):
+    ns_domain = cfg["ns_domain"]
+    mtu = int(cfg.get("dns_mtu", 1232))
+    slowdns_port = int(cfg.get("slowdns_port", 53))
+    port = int(cfg.get("v2ray_port", 80))
+    use_redir = bool(cfg.get("udp53_redirect", False)) and slowdns_port != 53
+    prof = TWEAK_PROFILES.get(cfg.get("tweak_profile", "normal"), TWEAK_PROFILES["normal"])
+    clear_udp53_redirects()
+
+    has_user = ensure_dnstt_user_and_perms()
+    user_blk = (
+        "User=dnstt\nGroup=dnstt\nCapabilityBoundingSet=CAP_NET_BIND_SERVICE\nAmbientCapabilities=CAP_NET_BIND_SERVICE\nNoNewPrivileges=yes\n"
+        if has_user else "User=root\n"
+    )
+    ipt = find_bin("iptables", ("/usr/sbin/iptables", "/sbin/iptables"))
+    redir_lines = (
+        f"ExecStartPre=-+{ipt} -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
+        f"ExecStartPre=+{ipt} -t nat -A PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
+        f"ExecStopPost=-+{ipt} -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
+    ) if use_redir else ""
+
+    dnstt_target_port = port
+    slowdns_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
+    use_qx = (slowdns_mode == "qx") and os.path.isfile(QXDNSTT_BIN)
+    if use_qx:
+        ensure_qxkey()
+        exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+        desc = "SlowDNS (QYRIX-Only QXA1) Tunnel to V2Ray/Xray"
+    elif os.path.isfile(DNSTT_BIN):
+        exec_cmd = f"{DNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+        desc = "SlowDNS (dnstt-server) Tunnel to V2Ray/Xray"
+    else:
+        exec_cmd = f"{QXDNSTT_BIN} -standard -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+        desc = "SlowDNS (standard compat) Tunnel to V2Ray/Xray"
+    unit = f"""[Unit]
+Description={desc}
+After=network-online.target xray.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+{user_blk}Nice={int(prof.get("dnstt_nice", 0))}
+{redir_lines}ExecStart={exec_cmd}
+Restart=always
+RestartSec=3
+LimitNOFILE={int(prof.get("dnstt_nofile", 65535))}
+
+[Install]
+WantedBy=multi-user.target
+"""
+    with open(DNSTT_SERVICE, "w", encoding="utf-8") as f:
+        f.write(unit)
+    sc = find_bin("systemctl")
+    subprocess.run([sc, "daemon-reload"], check=True)
+    subprocess.run([sc, "enable", "dnstt-server"], capture_output=True)
+    if restart:
+        res = subprocess.run([sc, "restart", "dnstt-server"], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"Failed to restart dnstt-server: {res.stderr or res.stdout}")
+
+
+def sync_ufw_ports(old_cfg, new_cfg):
+    if not is_ufw_active():
+        return
+    ssh_ports = get_ssh_ports()
+    nd, nv = int(new_cfg.get("slowdns_port", 53)), int(new_cfg.get("v2ray_port", 80))
+    nv_pub = new_cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0"
+    nred = bool(new_cfg.get("udp53_redirect", False)) and nd != 53
+    od, ov = int(old_cfg.get("slowdns_port", 53)), int(old_cfg.get("v2ray_port", 80))
+    ov_pub = old_cfg.get("v2ray_bind", "0.0.0.0") == "0.0.0.0"
+    ored = bool(old_cfg.get("udp53_redirect", False)) and od != 53
+
+    subprocess.run(["ufw", "allow", f"{nd}/udp", "comment", "SlowDNS"], capture_output=True)
+    if nv_pub:
+        subprocess.run(["ufw", "allow", f"{nv}/tcp", "comment", "V2Ray"], capture_output=True)
+    if nred:
+        subprocess.run(["ufw", "allow", "53/udp", "comment", "SlowDNS-Redirect"], capture_output=True)
+    if od != nd and not (od == 53 and nred):
+        subprocess.run(["ufw", "delete", "allow", f"{od}/udp"], capture_output=True)
+    if ored and not nred and nd != 53:
+        subprocess.run(["ufw", "delete", "allow", "53/udp"], capture_output=True)
+    if ov_pub and (not nv_pub or ov != nv) and ov not in ssh_ports:
+        subprocess.run(["ufw", "delete", "allow", f"{ov}/tcp"], capture_output=True)
+
+
+def apply_port_changes(updates, udp53_redirect=None, v2ray_bind=None):
+    with state_lock():
+        old_cfg = load_config()
+        new_cfg = dict(old_cfg)
+        valid_keys = {f[0] for f in PORT_FIELDS}
+        for key, val in updates.items():
+            if key not in valid_keys:
+                raise ValueError(f"Unknown port key: {key}")
+            new_cfg[key] = validate_port_number(val)
+        if udp53_redirect is not None:
+            new_cfg["udp53_redirect"] = bool(udp53_redirect)
+        if int(new_cfg["slowdns_port"]) == 53:
+            new_cfg["udp53_redirect"] = False
+        if v2ray_bind is not None:
+            if v2ray_bind not in ("0.0.0.0", "127.0.0.1"):
+                raise ValueError("v2ray_bind must be '0.0.0.0' or '127.0.0.1'.")
+            new_cfg["v2ray_bind"] = v2ray_bind
+
+        ssh_ports = get_ssh_ports()
+        tcp_keys = ["v2ray_port", "vless_ws_port", "vmess_ws_port", "vmess_tcp_port", "api_port"]
+        seen = {}
+        for k in tcp_keys:
+            p = int(new_cfg[k])
+            if p in ssh_ports:
+                raise ValueError(f"TCP port {p} is reserved for SSH.")
+            if p in seen:
+                raise ValueError(f"Port conflict: '{k}' and '{seen[p]}' cannot both use TCP {p}.")
+            seen[p] = k
+
+        udp_p = int(new_cfg["slowdns_port"])
+        if udp_p != int(old_cfg["slowdns_port"]):
+            c = find_port_conflict("udp", udp_p, ignore_procs=("dnstt-server",))
+            if c == "systemd-resolve" and udp_p == 53:
+                free_udp53_systemd_resolved()
+                c = find_port_conflict("udp", udp_p, ignore_procs=("dnstt-server",))
+            if c:
+                raise ValueError(f"UDP port {udp_p} is already in use by '{c}'.")
+        for k in tcp_keys:
+            p = int(new_cfg[k])
+            if p != int(old_cfg[k]):
+                c = find_port_conflict("tcp", p, ignore_procs=("xray",))
+                if c:
+                    raise ValueError(f"TCP port {p} is already in use by '{c}'.")
+
+        x_chg = any(int(new_cfg[k]) != int(old_cfg[k]) for k in tcp_keys) or new_cfg.get("v2ray_bind") != old_cfg.get("v2ray_bind")
+        d_chg = int(new_cfg["slowdns_port"]) != int(old_cfg["slowdns_port"]) or int(new_cfg["v2ray_port"]) != int(old_cfg["v2ray_port"]) or bool(new_cfg["udp53_redirect"]) != bool(old_cfg["udp53_redirect"])
+        if not x_chg and not d_chg:
+            return old_cfg, new_cfg, False
+
+        users = load_users()
+        try:
+            if x_chg:
+                sync_xray(new_cfg, users, restart=True)
+                save_json_atomic(USERS_FILE, users)
+            if d_chg:
+                update_dnstt_service(new_cfg, restart=True)
+            time.sleep(0.6)
+            if x_chg and not is_service_active("xray"):
+                raise RuntimeError("xray failed to stay active after port change.")
+            if d_chg and not is_service_active("dnstt-server"):
+                raise RuntimeError("dnstt-server failed to stay active after port change.")
+            save_json_atomic(CONFIG_FILE, new_cfg, mode=0o644)
+            sync_ufw_ports(old_cfg, new_cfg)
+            return old_cfg, new_cfg, True
+        except Exception as e:
+            try:
+                save_json_atomic(CONFIG_FILE, old_cfg, mode=0o644)
+                if x_chg:
+                    sync_xray(old_cfg, users, restart=True, flush_stats=False)
+                if d_chg:
+                    update_dnstt_service(old_cfg, restart=True)
+            except Exception:
+                pass
+            raise RuntimeError(f"{e} (rolled back to previous ports)") from e
+
+
+def apply_tweak_profile(profile_key, keep_mtu=False):
+    key = profile_key.lower().replace(" ", "").replace("-", "").replace("_", "")
+    if key not in TWEAK_PROFILES:
+        raise ValueError(f"Unknown profile '{profile_key}'. Choose: normal, fast, superfast.")
+    prof = TWEAK_PROFILES[key]
+    with state_lock():
+        cfg = load_config()
+        cfg["tweak_profile"] = key
+        if not keep_mtu:
+            cfg["dns_mtu"] = int(prof["dns_mtu"])
+        lines = [f"# SlowDNS + V2Ray Performance Boost: {prof['label']} ({key})"]
+        cnt = 0
+        bbr_ok = is_bbr_available()
+        for k, v in prof["sysctl"].items():
+            if k == "net.ipv4.tcp_congestion_control" and v == "bbr" and not bbr_ok:
+                continue
+            if os.path.exists("/proc/sys/" + k.replace(".", "/")):
+                if subprocess.run(["sysctl", "-w", f"{k}={v}"], capture_output=True).returncode == 0:
+                    lines.append(f"{k} = {v}")
+                    cnt += 1
+        with open(SYSCTL_BOOST_FILE, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        os.chmod(SYSCTL_BOOST_FILE, 0o644)
+        os.makedirs(XRAY_DROPIN_DIR, exist_ok=True)
+        with open(XRAY_BOOST_DROPIN, "w", encoding="utf-8") as f:
+            f.write(f"[Service]\nNice={int(prof.get('xray_nice', 0))}\n")
+        os.chmod(XRAY_BOOST_DROPIN, 0o644)
+        save_json_atomic(CONFIG_FILE, cfg, mode=0o644)
+        users = load_users()
+        sync_xray(cfg, users, restart=True)
+        save_json_atomic(USERS_FILE, users)
+        update_dnstt_service(cfg, restart=True)
+        return prof, cnt
+
+
+def get_udp_snmp_stats():
+    try:
+        with open("/proc/net/snmp", "r", encoding="utf-8") as f:
+            lines = [l.strip() for l in f if l.startswith("Udp:")]
+        if len(lines) >= 2:
+            return dict(zip(lines[0].split()[1:], lines[1].split()[1:]))
+    except Exception:
+        pass
+    return {}
+
+
+def get_sysctl_val(key):
+    res = subprocess.run(["sysctl", "-n", key], capture_output=True, text=True)
+    return res.stdout.strip() if res.returncode == 0 else "N/A"
+
+
+def get_server_timezone():
+    if shutil.which("timedatectl"):
+        res = subprocess.run(["timedatectl", "show", "-p", "Timezone", "--value"], capture_output=True, text=True)
+        if res.stdout.strip():
+            return res.stdout.strip()
+    if os.path.exists("/etc/timezone"):
+        try:
+            tz = open("/etc/timezone", encoding="utf-8").read().strip()
+            if tz:
+                return tz
+        except Exception:
+            pass
+    return time.tzname[0]
+
+
+def write_autoreboot_cron(cfg):
+    ar = cfg.get("auto_reboot", DEFAULT_CONFIG["auto_reboot"])
+    if not ar.get("enabled"):
+        if os.path.exists(AUTOREBOOT_CRON):
+            os.unlink(AUTOREBOOT_CRON)
+        return None
+    mode, hh, mm = ar.get("mode", "daily"), int(ar.get("hour", 4)), int(ar.get("minute", 0))
+    if mode == "daily":
+        expr = f"{mm} {hh} * * *"
+    elif mode == "interval":
+        ih = int(ar.get("interval_hours", 12))
+        if ih not in VALID_INTERVAL_HOURS:
+            raise ValueError(f"interval_hours must be one of {VALID_INTERVAL_HOURS}")
+        expr = f"0 */{ih} * * *" if ih < 24 else f"{mm} {hh} * * *"
+    elif mode == "weekly":
+        expr = f"{mm} {hh} * * {int(ar.get('weekday', 0)) % 7}"
+    else:
+        raise ValueError(f"Unknown mode: {mode}")
+
+    sc = find_bin("systemctl", ("/usr/bin/systemctl", "/bin/systemctl"))
+    rb = find_bin("reboot", ("/usr/sbin/reboot", "/sbin/reboot"))
+    cmd = (
+        f'/usr/local/bin/menu --enforce >/dev/null 2>&1; echo "$(date -Is) [auto-soft-restart]" >> {AUTOREBOOT_LOG}; {sc} restart xray dnstt-server'
+        if ar.get("soft_only")
+        else f'/usr/local/bin/menu --enforce >/dev/null 2>&1; echo "$(date -Is) [auto-reboot]" >> {AUTOREBOOT_LOG}; {rb}'
+    )
+    with open(AUTOREBOOT_CRON, "w", encoding="utf-8") as f:
+        f.write(f"SHELL=/bin/bash\nPATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin\n{expr} root {cmd}\n")
+    os.chmod(AUTOREBOOT_CRON, 0o644)
+    return expr
+
+
+def resolve_custom_uuid(raw_text=""):
+    """Accept a standard UUID, any <30-byte custom string (Xray native), or map >=30-byte strings to Xray UUIDv5."""
+    s = (raw_text or "").strip()
+    if not s:
+        return str(uuid.uuid4()), None
+    try:
+        uuid.UUID(s)
+        return s, None
+    except ValueError:
+        pass
+    if len(s.encode("utf-8")) < 30:
+        return s, None
+    mapped = str(uuid.uuid5(uuid.UUID(int=0), s))
+    return mapped, f"Input is >=30 bytes; mapped to Xray UUIDv5: {mapped}"
+
+
+def make_links(cfg, user):
+    host = cfg.get("a_domain") or cfg.get("server_ip")
+    port = int(cfg.get("v2ray_port", 80))
+    vl_path, vm_path = cfg.get("vless_ws_path", "/vless"), cfg.get("vmess_ws_path", "/vmess")
+    uid, name, proto = user["uuid"], user["username"], user.get("protocol", "both")
+    uid_q = urllib.parse.quote(uid, safe="")
+    links = {}
+    if proto in ("vless", "both"):
+        links["VLESS WS"] = f"vless://{uid_q}@{host}:{port}?encryption=none&security=none&type=ws&host={urllib.parse.quote(host)}&path={urllib.parse.quote(vl_path)}#{urllib.parse.quote(name + '-VLESS-WS')}"
+        links["VLESS TCP"] = f"vless://{uid_q}@{host}:{port}?encryption=none&security=none&type=tcp#{urllib.parse.quote(name + '-VLESS-TCP')}"
+    if proto in ("vmess", "both"):
+        for lbl, net, h, pth, ps in [("VMess WS", "ws", host, vm_path, f"{name}-VMESS-WS"), ("VMess TCP", "tcp", "", "", f"{name}-VMESS-TCP")]:
+            obj = {"v": "2", "ps": ps, "add": host, "port": str(port), "id": uid, "aid": "0", "scy": "auto", "net": net, "type": "none", "host": h, "path": pth, "tls": ""}
+            links[lbl] = "vmess://" + base64.b64encode(json.dumps(obj, separators=(",", ":")).encode()).decode()
+    return links
+
+
+
+def verify_slowdns_dns(ns_domain, server_ip):
+    """Verify NS delegation and target A record via parent authoritative nameserver. Returns (ok, target_or_err)."""
+    if not shutil.which("dig"):
+        return True, ""
+    ns_domain = ns_domain.strip().rstrip(".")
+    parts = ns_domain.split(".")
+    parent_ns = []
+    for i in range(1, len(parts) - 1):
+        zone = ".".join(parts[i:])
+        try:
+            r = subprocess.run(["dig", "@1.1.1.1", "+short", "NS", zone], capture_output=True, text=True, timeout=6)
+            lines = [l.strip().rstrip(".") for l in r.stdout.splitlines() if l.strip()]
+            if lines:
+                parent_ns = lines
+                break
+        except Exception:
+            pass
+    if not parent_ns:
+        return False, f"DNS Record Error: Could not find authoritative nameservers for '{ns_domain}'."
+    ns_targets = []
+    for pns in parent_ns[:2]:
+        try:
+            r = subprocess.run(["dig", f"@{pns}", "+noall", "+authority", "+answer", "NS", ns_domain], capture_output=True, text=True, timeout=6)
+            for line in r.stdout.splitlines():
+                cols = line.split()
+                if len(cols) >= 5 and cols[3] == "NS" and cols[0].rstrip(".").lower() == ns_domain.lower():
+                    ns_targets.append(cols[4].rstrip("."))
+            if ns_targets:
+                break
+        except Exception:
+            pass
+    if not ns_targets:
+        return False, f"DNS Record Error: No NS record found for '{ns_domain}'. Create an A record -> {server_ip} and point NS '{ns_domain}' to it."
+    target = ns_targets[0]
+    try:
+        r_a = subprocess.run(["dig", "@1.1.1.1", "+short", "A", target], capture_output=True, text=True, timeout=6)
+        ips = [l.strip() for l in r_a.stdout.splitlines() if l.strip() and not l.strip().endswith(".")]
+    except Exception:
+        return False, f"DNS Record Error: Failed to resolve A record for '{target}'."
+    if not ips:
+        return False, f"DNS Record Error: NS '{ns_domain}' points to '{target}', but no A record was found."
+    if server_ip and server_ip not in ips:
+        return False, f"DNS Record Error: '{target}' resolves to {', '.join(ips)}, expected {server_ip} (turn Cloudflare Proxy OFF)."
+    return True, target
+
+
+def detect_public_ip():
+    try:
+        with urllib.request.urlopen("https://api.ipify.org", timeout=5) as r:
+            return r.read().decode().strip()
+    except Exception:
+        return None
+
+
+def create_backup():
+    with state_lock():
+        os.makedirs(BACKUP_DIR, exist_ok=True)
+        os.chmod(BACKUP_DIR, 0o700)
+        cfg, users = load_config(), load_users()
+        if is_service_active("xray") and flush_stats_into_users(cfg, users):
+            save_json_atomic(USERS_FILE, users)
+        ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        archive = os.path.join(BACKUP_DIR, f"slowdns-v2ray-{ts}.tar.gz")
+        with tarfile.open(archive, "w:gz") as tar:
+            for fn in ("config.json", "users.json", "server.key", "server.pub"):
+                fp = os.path.join(BASE_DIR, fn)
+                if os.path.exists(fp):
+                    tar.add(fp, arcname=fn)
+        os.chmod(archive, 0o600)
+        return archive
+
+
+def restore_backup(archive_path):
+    if not os.path.exists(archive_path):
+        raise FileNotFoundError(f"Backup not found: {archive_path}")
+    allowed = {"config.json", "users.json", "server.key", "server.pub"}
+    with state_lock():
+        old_cfg = load_config()
+        with tempfile.TemporaryDirectory() as tmp:
+            with tarfile.open(archive_path, "r:gz") as tar:
+                members = [m for m in tar.getmembers() if m.isfile()]
+                names = {m.name.lstrip("./") for m in members}
+                if "config.json" not in names or "users.json" not in names:
+                    raise ValueError("Invalid backup archive (missing config.json or users.json).")
+                for m in members:
+                    clean = m.name.lstrip("./")
+                    if clean in allowed:
+                        sf = tar.extractfile(m)
+                        if sf:
+                            open(os.path.join(tmp, clean), "wb").write(sf.read())
+            try:
+                cand_raw = json.load(open(os.path.join(tmp, "config.json"), encoding="utf-8"))
+                cand_u_raw = json.load(open(os.path.join(tmp, "users.json"), encoding="utf-8"))
+            except Exception as e:
+                raise ValueError(f"Corrupt JSON in backup: {e}") from e
+            if not isinstance(cand_raw, dict) or not isinstance(cand_u_raw, list):
+                raise ValueError("Backup JSON has invalid schema.")
+            cand_cfg = dict(DEFAULT_CONFIG)
+            cand_cfg.update(cand_raw)
+            for key, *_ in PORT_FIELDS:
+                validate_port_number(cand_cfg[key])
+            cand_users = [normalize_user(dict(u)) for u in cand_u_raw if isinstance(u, dict) and "username" in u and "uuid" in u]
+            t_path = os.path.join(tmp, "xray_test.json")
+            json.dump(build_xray_config(cand_cfg, cand_users), open(t_path, "w", encoding="utf-8"))
+            tr = subprocess.run([XRAY_BIN, "run", "-test", "-c", t_path], capture_output=True, text=True)
+            if tr.returncode != 0:
+                raise ValueError(f"Backup produces invalid Xray config: {tr.stderr or tr.stdout}")
+
+            rb = os.path.join(tmp, "rb")
+            os.makedirs(rb, exist_ok=True)
+            for fn in allowed:
+                if os.path.exists(os.path.join(BASE_DIR, fn)):
+                    shutil.copy2(os.path.join(BASE_DIR, fn), os.path.join(rb, fn))
+            try:
+                os.makedirs(BASE_DIR, exist_ok=True)
+                for fn in allowed:
+                    sp = os.path.join(tmp, fn)
+                    if os.path.exists(sp):
+                        dp = os.path.join(BASE_DIR, fn)
+                        shutil.copy2(sp, dp)
+                        os.chmod(dp, 0o644 if fn in ("config.json", "server.pub") else 0o600)
+                ensure_dnstt_user_and_perms()
+                nc = load_config()
+                sync_xray(nc, load_users(), restart=True, flush_stats=False)
+                update_dnstt_service(nc, restart=True)
+                sync_ufw_ports(old_cfg, nc)
+            except Exception as e:
+                for fn in allowed:
+                    rp = os.path.join(rb, fn)
+                    if os.path.exists(rp):
+                        shutil.copy2(rp, os.path.join(BASE_DIR, fn))
+                ensure_dnstt_user_and_perms()
+                try:
+                    sync_xray(old_cfg, load_users(), restart=True, flush_stats=False)
+                    update_dnstt_service(old_cfg, restart=True)
+                except Exception:
+                    pass
+                raise RuntimeError(f"Restore failed ({e}); rolled back.") from e
+
+
+def enforce_users(quiet=False):
+    with state_lock():
+        cfg, users = load_config(), load_users()
+        today = datetime.date.today()
+        stats_chg = flush_stats_into_users(cfg, users) if is_service_active("xray") else False
+        auto_dis = bool(cfg.get("auto_disable_expired", True))
+        acc_chg, dis, dels, new_u = False, [], [], []
+        for u in users:
+            exp, oq = is_user_expired(u, today), is_user_over_quota(u)
+            if exp or oq:
+                reason = "expired" if exp else "quota"
+                if not auto_dis and exp:
+                    dels.append(u["username"])
+                    acc_chg = True
+                    continue
+                if u.get("enabled", True):
+                    u["enabled"] = False
+                    u["disable_reason"] = reason
+                    dis.append(f"{u['username']}({reason})")
+                    acc_chg = True
+            new_u.append(u)
+        if acc_chg:
+            sync_xray(cfg, new_u, restart=True, flush_stats=False)
+            save_json_atomic(USERS_FILE, new_u)
+        elif stats_chg:
+            save_json_atomic(USERS_FILE, new_u)
+        return dis, dels
+
+
+def prune_expired():
+    with state_lock():
+        cfg, users = load_config(), load_users()
+        today = datetime.date.today()
+        exp = [u["username"] for u in users if is_user_expired(u, today)]
+        if not exp:
+            return []
+        rem = [u for u in users if not is_user_expired(u, today)]
+        sync_xray(cfg, rem, restart=True)
+        save_json_atomic(USERS_FILE, rem)
+        return exp
+
+
+def _strip_bashrc_banner():
+    p = "/root/.bashrc"
+    if not os.path.exists(p):
+        return
+    try:
+        lines = open(p, "r", encoding="utf-8").readlines()
+        out = []
+        skip = False
+        for line in lines:
+            if "# SlowDNS + V2Ray Manager login hint" in line:
+                skip = True
+                continue
+            if skip:
+                if line.strip() == "fi":
+                    skip = False
+                continue
+            out.append(line)
+        open(p, "w", encoding="utf-8").writelines(out)
+    except Exception:
+        pass
+
+
+def uninstall_all(purge_backups=False, remove_swap=False, disable_ufw=False):
+    """
+    Completely remove SlowDNS (dnstt), Xray-core, menu, cron jobs, sysctl tweaks,
+    and revert firewall/DNS/bashrc changes safely without touching SSH access.
+    Returns list of completed cleanup steps.
+    """
+    steps = []
+    cfg = load_config()
+    ssh_ports = get_ssh_ports()
+    sc = shutil.which("systemctl")
+
+    # 1. Stop & disable services
+    if sc:
+        for svc in ("dnstt-server", "xray"):
+            subprocess.run([sc, "stop", svc], capture_output=True)
+            subprocess.run([sc, "disable", svc], capture_output=True)
+        steps.append("Stopped & disabled dnstt-server and xray services")
+
+    # 2. Clear iptables UDP 53 NAT redirects
+    clear_udp53_redirects()
+    steps.append("Cleared iptables UDP 53 NAT redirect rules")
+
+    # 3. Clean UFW rules added by script (NEVER remove SSH ports)
+    if is_ufw_active():
+        dns_p = int(cfg.get("slowdns_port", 53))
+        v2_p = int(cfg.get("v2ray_port", 80))
+        subprocess.run(["ufw", "delete", "allow", f"{dns_p}/udp"], capture_output=True)
+        subprocess.run(["ufw", "delete", "allow", "53/udp"], capture_output=True)
+        if v2_p not in ssh_ports:
+            subprocess.run(["ufw", "delete", "allow", f"{v2_p}/tcp"], capture_output=True)
+        if disable_ufw:
+            subprocess.run(["ufw", "--force", "disable"], capture_output=True)
+            steps.append("Removed SlowDNS/V2Ray UFW rules & disabled UFW")
+        else:
+            steps.append("Removed SlowDNS/V2Ray UFW rules (SSH preserved)")
+
+    # 4. Remove Fail2Ban custom jail drop-in
+    f2b_jail = "/etc/fail2ban/jail.d/sshd.local"
+    if os.path.exists(f2b_jail):
+        os.unlink(f2b_jail)
+        if sc and is_service_active("fail2ban"):
+            subprocess.run([sc, "restart", "fail2ban"], capture_output=True)
+        steps.append("Removed Fail2Ban custom sshd.local drop-in")
+
+    # 5. Remove systemd unit files & drop-ins
+    for p in (
+        DNSTT_SERVICE,
+        "/etc/systemd/system/xray.service",
+        "/etc/systemd/system/xray@.service",
+    ):
+        if os.path.exists(p) or os.path.islink(p):
+            os.unlink(p)
+    if os.path.isdir(XRAY_DROPIN_DIR):
+        shutil.rmtree(XRAY_DROPIN_DIR, ignore_errors=True)
+    if sc:
+        subprocess.run([sc, "daemon-reload"], capture_output=True)
+        subprocess.run([sc, "reset-failed"], capture_output=True)
+    steps.append("Removed systemd units & drop-ins")
+
+    # 6. Restore Ubuntu systemd-resolved if we disabled stub listener
+    nostub = "/etc/systemd/resolved.conf.d/99-slowdns-nostub.conf"
+    if os.path.exists(nostub):
+        os.unlink(nostub)
+        if sc:
+            subprocess.run([sc, "restart", "systemd-resolved"], capture_output=True)
+        steps.append("Restored systemd-resolved configuration")
+
+    # 7. Remove sysctl boost tweaks & reload defaults
+    if os.path.exists(SYSCTL_BOOST_FILE):
+        os.unlink(SYSCTL_BOOST_FILE)
+        if shutil.which("sysctl"):
+            subprocess.run(["sysctl", "--system"], capture_output=True)
+        steps.append("Removed kernel sysctl boost tweaks")
+
+    # 8. Remove cron jobs & logs
+    for p in ("/etc/cron.d/slowdns-v2ray-expiry", AUTOREBOOT_CRON, AUTOREBOOT_LOG):
+        if os.path.exists(p):
+            os.unlink(p)
+    steps.append("Removed cron jobs & auto-reboot log")
+
+    # 9. Remove binaries, configs, data dirs, and menu library
+    for p in (
+        XRAY_BIN,
+        DNSTT_BIN,
+        "/usr/local/bin/dnstt-client",
+        "/usr/local/bin/slowdns-menu",
+        "/usr/local/bin/menu",
+        "/root/install-slowdns-v2ray.sh",
+    ):
+        if os.path.exists(p) or os.path.islink(p):
+            os.unlink(p)
+    for d in ("/usr/local/etc/xray", "/usr/local/share/xray", BASE_DIR, "/usr/local/lib/slowdns-v2ray"):
+        if os.path.isdir(d):
+            shutil.rmtree(d, ignore_errors=True)
+    steps.append("Removed Xray, dnstt-server, menu, and config directories")
+
+    # 10. Remove dedicated system users (xray, dnstt)
+    userdel = find_bin("userdel", ("/usr/sbin/userdel", "/sbin/userdel"))
+    for uname in ("dnstt", "xray"):
+        try:
+            pwd.getpwnam(uname)
+            subprocess.run([userdel, uname], capture_output=True)
+        except KeyError:
+            pass
+    steps.append("Removed system users (xray, dnstt)")
+
+    # 11. Remove .bashrc login banner
+    _strip_bashrc_banner()
+    steps.append("Cleaned /root/.bashrc login banner")
+
+    # 12. Optional: remove backups
+    if purge_backups and os.path.isdir(BACKUP_DIR):
+        shutil.rmtree(BACKUP_DIR, ignore_errors=True)
+        steps.append(f"Removed backups directory ({BACKUP_DIR})")
+
+    # 13. Optional: remove 1GB swapfile
+    if remove_swap and os.path.exists("/swapfile"):
+        subprocess.run([find_bin("swapoff", ("/usr/sbin/swapoff", "/sbin/swapoff")), "/swapfile"], capture_output=True)
+        try:
+            os.unlink("/swapfile")
+        except OSError:
+            pass
+        if os.path.exists("/etc/fstab"):
+            try:
+                lines = [l for l in open("/etc/fstab", encoding="utf-8") if not l.startswith("/swapfile ")]
+                open("/etc/fstab", "w", encoding="utf-8").writelines(lines)
+            except Exception:
+                pass
+        steps.append("Disabled & removed /swapfile")
+
+    return steps

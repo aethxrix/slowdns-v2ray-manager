@@ -1,435 +1,429 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Slow DNS + V2Ray Manager v1.0.0 — Universal Ubuntu / Debian Installer
-# Protected Release — Script by Terousd | https://t.me/about_terousd
+# SlowDNS (dnstt) + V2Ray (Xray-core) Universal All-in-One Installer
+# Script by Terousd — https://github.com/aethxrix/slowdns-v2ray-manager
+#
+# Compatible with:
+#   - Ubuntu 20.04 / 22.04 / 24.04 / 24.10 / 25.x+ (amd64 & arm64)
+#   - Debian 10 / 11 / 12 / 13+ (amd64 & arm64)
 # ==============================================================================
 set -euo pipefail
-[[ ${EUID:-$(id -u)} -eq 0 ]] || { echo "Please run as root (sudo bash $0)." >&2; exit 1; }
-if ! command -v openssl >/dev/null 2>&1; then
-    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssl >/dev/null
+export DEBIAN_FRONTEND=noninteractive
+
+REPO_RAW="${REPO_RAW:-https://raw.githubusercontent.com/aethxrix/slowdns-v2ray-manager/main}"
+CYAN='\033[38;5;45m'; GREEN='\033[38;5;82m'; YELLOW='\033[38;5;221m'
+RED='\033[38;5;203m'; BOLD='\033[1m'; RESET='\033[0m'
+
+log()  { echo -e "${CYAN}[INFO]${RESET} $*"; }
+ok()   { echo -e "${GREEN}[ OK ]${RESET} $*"; }
+warn() { echo -e "${YELLOW}[WARN]${RESET} $*"; }
+err()  { echo -e "${RED}[ERR ]${RESET} $*" >&2; exit 1; }
+
+[[ ${EUID:-$(id -u)} -eq 0 ]] || err "Please run as root (sudo bash $0)."
+HAS_SYSTEMD=0
+[[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1 && HAS_SYSTEMD=1
+
+OS_ID="unknown"; OS_PRETTY="Linux"
+if [[ -f /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    source /etc/os-release
+    OS_ID="${ID:-unknown}"; OS_PRETTY="${PRETTY_NAME:-Linux}"
 fi
-_K="zO93IpWXfZ7T3qIbR4T/I1okpNJGB/JQ"
-_PAYLOAD="$(cat << 'TEROUSD_ENC_EOF'
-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
-s+a4VNgSp50+qNQjbaxaAA==
-TEROUSD_ENC_EOF
-)"
-_DEC="$(printf '%s\n' "$_PAYLOAD" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 50000 -a -pass "pass:$_K")" || {
-    echo "Integrity/decryption error." >&2; exit 1;
+case "$OS_ID" in
+    ubuntu|debian) ok "Detected supported OS: ${OS_PRETTY}" ;;
+    *) command -v apt-get >/dev/null 2>&1 && warn "Debian-based OS (${OS_PRETTY}); proceeding..." || err "Unsupported OS: ${OS_PRETTY}" ;;
+esac
+
+ARCH_RAW="$(uname -m)"
+case "$ARCH_RAW" in
+    x86_64|amd64)   XRAY_ARCH="64";        GO_ARCH="amd64" ;;
+    aarch64|arm64)  XRAY_ARCH="arm64-v8a"; GO_ARCH="arm64" ;;
+    *) err "Unsupported CPU architecture: ${ARCH_RAW}" ;;
+esac
+ok "Architecture: ${ARCH_RAW} (Xray=${XRAY_ARCH}, Go/dnstt=${GO_ARCH})"
+
+detect_ssh_ports() {
+    local p=""
+    command -v sshd >/dev/null 2>&1 && p="$(sshd -T 2>/dev/null | awk '$1=="port" && $2 ~ /^[0-9]+$/ {print $2}' | sort -u || true)"
+    [[ -z "$p" ]] && p="$(grep -hE '^\s*Port\s+[0-9]+' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk '{print $2}' | sort -u || true)"
+    [[ -z "$p" ]] && command -v ss >/dev/null 2>&1 && p="$(ss -tlpn 2>/dev/null | awk '/sshd/ {print $4}' | awk -F: '{print $NF}' | grep -E '^[0-9]+$' | sort -u || true)"
+    echo "${p:-22}"
 }
-eval "$_DEC"
+validate_domain()      { [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$ ]]; }
+validate_host_or_ip()  { validate_domain "$1" || [[ "$1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || [[ "$1" =~ ^[0-9a-fA-F:]+$ ]]; }
+validate_port()        { [[ "$1" =~ ^[0-9]+$ ]] && (( "$1" >= 1 && "$1" <= 65535 )); }
+validate_username()    { [[ "$1" =~ ^[A-Za-z0-9_-]{2,32}$ ]]; }
+
+log "Installing base packages..."
+apt-get update -qq
+apt-get install -y -qq curl wget git unzip tar python3 dnsutils iproute2 iptables ufw fail2ban cron qrencode ca-certificates openssl gnupg procps
+apt-get install -y -qq python3-systemd >/dev/null 2>&1 || true
+[[ "$HAS_SYSTEMD" -eq 1 ]] && systemctl enable --now cron >/dev/null 2>&1 || true
+
+DETECTED_IP="${SERVER_IP:-$(curl -4fsS --max-time 6 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}' || echo '127.0.0.1')}"
+SSH_PORTS="$(detect_ssh_ports)"
+
+echo -e "\n${CYAN}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
+echo -e "${CYAN}║${RESET}  ${BOLD}SLOW DNS + V2RAY MANAGER v1.0.0 — UBUNTU / DEBIAN INSTALLER${RESET}         ${CYAN}║${RESET}"
+echo -e "${CYAN}║${RESET}  ${GREEN}${BOLD}◈ Script by Terousd ◈${RESET}  │  ${CYAN}@about_terousd (https://t.me/about_terousd)${RESET} ${CYAN}║${RESET}"
+echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════╝${RESET}\n"
+
+verify_dns_records() {
+    python3 - "$1" "$2" << 'PYDNS'
+import subprocess, sys
+ns_domain = sys.argv[1].strip().rstrip(".")
+server_ip = sys.argv[2].strip()
+parts = ns_domain.split(".")
+parent_ns = []
+for i in range(1, len(parts) - 1):
+    zone = ".".join(parts[i:])
+    r = subprocess.run(["dig", "@1.1.1.1", "+short", "NS", zone], capture_output=True, text=True, timeout=6)
+    lines = [l.strip().rstrip(".") for l in r.stdout.splitlines() if l.strip()]
+    if lines:
+        parent_ns = lines
+        break
+if not parent_ns:
+    print(f"DNS Record Error: Could not find authoritative nameservers for '{ns_domain}'. Check that your domain is active.", file=sys.stderr)
+    sys.exit(1)
+
+ns_targets = []
+for pns in parent_ns[:2]:
+    r = subprocess.run(["dig", f"@{pns}", "+noall", "+authority", "+answer", "NS", ns_domain], capture_output=True, text=True, timeout=6)
+    for line in r.stdout.splitlines():
+        cols = line.split()
+        if len(cols) >= 5 and cols[3] == "NS" and cols[0].rstrip(".").lower() == ns_domain.lower():
+            ns_targets.append(cols[4].rstrip("."))
+    if ns_targets:
+        break
+
+if not ns_targets:
+    print(f"DNS Record Error: No NS record found for '{ns_domain}'. Please create an A record pointing to {server_ip} and an NS record '{ns_domain}' pointing to that A record.", file=sys.stderr)
+    sys.exit(1)
+
+target = ns_targets[0]
+r_a = subprocess.run(["dig", "@1.1.1.1", "+short", "A", target], capture_output=True, text=True, timeout=6)
+ips = [l.strip() for l in r_a.stdout.splitlines() if l.strip() and not l.strip().endswith(".")]
+if not ips:
+    print(f"DNS Record Error: NS record '{ns_domain}' points to '{target}', but no A record was found for '{target}'.", file=sys.stderr)
+    sys.exit(1)
+if server_ip and server_ip not in ips:
+    print(f"DNS Record Error: NS record '{ns_domain}' -> '{target}' resolves to {', '.join(ips)}, expected this server IP {server_ip}. Ensure the A record points to {server_ip} and Cloudflare Proxy is OFF (DNS-only).", file=sys.stderr)
+    sys.exit(1)
+
+print(target)
+PYDNS
+}
+
+NS_DOMAIN="${NS_DOMAIN:-}"
+A_DOMAIN="${A_DOMAIN:-}"
+SKIP_DNS_CHECK="${SKIP_DNS_CHECK:-0}"
+
+if [[ -n "$NS_DOMAIN" ]]; then
+    validate_domain "$NS_DOMAIN" || err "Invalid NS Domain format: '${NS_DOMAIN}'. Example: ns.yourdomain.com"
+    if [[ "$SKIP_DNS_CHECK" != "1" ]]; then
+        RESOLVED_A="$(verify_dns_records "$NS_DOMAIN" "$DETECTED_IP")" || err "DNS verification failed for '${NS_DOMAIN}'. Fix your A/NS records or set SKIP_DNS_CHECK=1."
+        ok "DNS Verified: ${NS_DOMAIN} -> ${RESOLVED_A} (${DETECTED_IP})"
+        [[ -z "$A_DOMAIN" ]] && A_DOMAIN="$RESOLVED_A"
+    fi
+else
+    while true; do
+        read -rp "Enter SlowDNS NS Domain (e.g. ns.yourdomain.com): " NS_DOMAIN
+        if ! validate_domain "$NS_DOMAIN"; then
+            warn "Invalid domain format '${NS_DOMAIN}'. Example: ns.yourdomain.com"
+            continue
+        fi
+        if [[ "$SKIP_DNS_CHECK" == "1" ]]; then
+            break
+        fi
+        log "Checking NS & A records for ${NS_DOMAIN}..."
+        if RESOLVED_A="$(verify_dns_records "$NS_DOMAIN" "$DETECTED_IP")"; then
+            ok "DNS Verified: ${NS_DOMAIN} -> ${RESOLVED_A} (${DETECTED_IP})"
+            [[ -z "$A_DOMAIN" ]] && A_DOMAIN="$RESOLVED_A"
+            break
+        else
+            read -rp "Re-enter NS Domain [Enter], or type 'skip' to continue anyway: " RETRY_ANS
+            if [[ "${RETRY_ANS,,}" == "skip" ]]; then
+                warn "Skipping DNS check. Make sure NS & A records point to ${DETECTED_IP} before connecting."
+                break
+            fi
+        fi
+    done
+fi
+A_DOMAIN="${A_DOMAIN:-$DETECTED_IP}"
+validate_host_or_ip "$A_DOMAIN" || err "Invalid A / Host Domain or IP: ${A_DOMAIN}"
+
+SLOWDNS_PORT="${SLOWDNS_PORT:-}"
+[[ -z "$SLOWDNS_PORT" ]] && read -rp "SlowDNS UDP Port [default 53]: " SLOWDNS_PORT
+SLOWDNS_PORT="${SLOWDNS_PORT:-53}"
+validate_port "$SLOWDNS_PORT" || err "Invalid SlowDNS Port: ${SLOWDNS_PORT}"
+
+UDP53_REDIRECT="${UDP53_REDIRECT:-}"
+if [[ "$SLOWDNS_PORT" != "53" ]]; then
+    if [[ -z "$UDP53_REDIRECT" ]]; then
+        read -rp "Auto-redirect UDP 53 -> ${SLOWDNS_PORT} via iptables? [Y/n]: " RA
+        [[ "${RA,,}" == "n" ]] && UDP53_REDIRECT="false" || UDP53_REDIRECT="true"
+    fi
+else
+    UDP53_REDIRECT="false"
+fi
+
+V2RAY_PORT="${V2RAY_PORT:-}"
+[[ -z "$V2RAY_PORT" ]] && read -rp "V2Ray Main TCP Port [default 80]: " V2RAY_PORT
+V2RAY_PORT="${V2RAY_PORT:-80}"
+validate_port "$V2RAY_PORT" || err "Invalid V2Ray Port: ${V2RAY_PORT}"
+for sp in $SSH_PORTS; do [[ "$V2RAY_PORT" != "$sp" ]] || err "V2Ray Port conflicts with SSH (${sp})."; done
+case "$V2RAY_PORT" in 10001|10002|10003|10085) err "V2Ray Port conflicts with internal fallback/API ports." ;; esac
+
+V2RAY_BIND="${V2RAY_BIND:-}"
+if [[ -z "$V2RAY_BIND" ]]; then
+    echo "V2Ray Bind: 1) Public 0.0.0.0 (Direct + SlowDNS)   2) Local 127.0.0.1 (SlowDNS-Only, safer)"
+    read -rp "Choose [1-2, default 1]: " BC
+    [[ "${BC:-1}" == "2" ]] && V2RAY_BIND="127.0.0.1" || V2RAY_BIND="0.0.0.0"
+fi
+[[ "$V2RAY_BIND" == "0.0.0.0" || "$V2RAY_BIND" == "127.0.0.1" ]] || err "Invalid V2RAY_BIND"
+
+TWEAK_PROFILE="${TWEAK_PROFILE:-}"
+if [[ -z "$TWEAK_PROFILE" ]]; then
+    echo "Performance Boost Profile: 1) Normal  2) Fast  3) Super Fast"
+    read -rp "Choose [1-3, default 3]: " TC
+    case "${TC:-3}" in 1) TWEAK_PROFILE="normal" ;; 2) TWEAK_PROFILE="fast" ;; *) TWEAK_PROFILE="superfast" ;; esac
+fi
+
+INIT_USER="${INIT_USER:-}"
+[[ -z "$INIT_USER" ]] && read -rp "Initial Username [default admin]: " INIT_USER
+INIT_USER="${INIT_USER:-admin}"
+validate_username "$INIT_USER" || err "Invalid username: ${INIT_USER}"
+
+# Free UDP 53 on Ubuntu systemd-resolved if needed
+if [[ "$HAS_SYSTEMD" -eq 1 ]] && { [[ "$SLOWDNS_PORT" == "53" ]] || [[ "$UDP53_REDIRECT" == "true" ]]; }; then
+    if ss -ulnp 2>/dev/null | grep -q ":53 .*systemd-resolve"; then
+        log "Disabling systemd-resolved DNSStubListener to free UDP 53..."
+        mkdir -p /etc/systemd/resolved.conf.d
+        printf "[Resolve]\nDNS=1.1.1.1 8.8.8.8\nDNSStubListener=no\n" > /etc/systemd/resolved.conf.d/99-slowdns-nostub.conf
+        if [[ -L /etc/resolv.conf ]] && readlink -f /etc/resolv.conf | grep -q "stub-resolv.conf"; then
+            rm -f /etc/resolv.conf
+            [[ -f /run/systemd/resolve/resolv.conf ]] && ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf || printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > /etc/resolv.conf
+        fi
+        systemctl restart systemd-resolved || true; sleep 1
+    fi
+fi
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# 1. Xray-core (SHA2-256 verified)
+log "Downloading & verifying Xray-core (${XRAY_ARCH})..."
+XURL="https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-${XRAY_ARCH}.zip"
+curl -fL --retry 3 --max-time 90 -o "${TMP_DIR}/xray.zip" "$XURL"
+curl -fL --retry 3 --max-time 30 -o "${TMP_DIR}/xray.zip.dgst" "${XURL}.dgst"
+XSHA="$(awk -F'= ' '/^SHA2-256=/{print $2}' "${TMP_DIR}/xray.zip.dgst" | tr -d '\r\n ')"
+[[ -n "$XSHA" ]] || err "Could not parse Xray SHA2-256 digest."
+echo "${XSHA}  ${TMP_DIR}/xray.zip" | sha256sum -c - >/dev/null || err "Xray SHA2-256 verification FAILED!"
+ok "Xray-core SHA2-256 verified."
+
+unzip -qo "${TMP_DIR}/xray.zip" -d "${TMP_DIR}/xray"
+install -m 755 "${TMP_DIR}/xray/xray" /usr/local/bin/xray
+mkdir -p /usr/local/share/xray /usr/local/etc/xray
+[[ -f "${TMP_DIR}/xray/geoip.dat" ]] && install -m 644 "${TMP_DIR}/xray/geoip.dat" /usr/local/share/xray/geoip.dat
+[[ -f "${TMP_DIR}/xray/geosite.dat" ]] && install -m 644 "${TMP_DIR}/xray/geosite.dat" /usr/local/share/xray/geosite.dat
+id -u xray >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin xray
+
+cat > /etc/systemd/system/xray.service << 'EOF'
+[Unit]
+Description=Xray Service
+After=network.target nss-lookup.target
+
+[Service]
+User=xray
+Group=xray
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_RAW
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_RAW
+NoNewPrivileges=yes
+UMask=0077
+ExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/config.json
+Restart=on-failure
+RestartPreventExitStatus=23
+LimitNPROC=10000
+LimitNOFILE=1000000
+RuntimeDirectory=xray
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# 2. Build official dnstt-server from bamsoftware.com with SHA256-verified official Go
+if [[ ! -x /usr/local/bin/dnstt-server ]]; then
+    log "Building official dnstt-server from upstream source (${GO_ARCH})..."
+    read -r GO_FILE GO_SHA < <(
+        curl -fsSL --max-time 30 'https://go.dev/dl/?mode=json' | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if not r.get("stable"): continue
+    for f in r.get("files", []):
+        if f.get("os")=="linux" and f.get("arch")==sys.argv[1] and f.get("kind")=="archive":
+            print(f["filename"], f["sha256"]); sys.exit(0)
+sys.exit(1)' "$GO_ARCH"
+    )
+    curl -fL --retry 3 --max-time 180 -o "${TMP_DIR}/${GO_FILE}" "https://go.dev/dl/${GO_FILE}"
+    echo "${GO_SHA}  ${TMP_DIR}/${GO_FILE}" | sha256sum -c - >/dev/null || err "Go SHA256 verification FAILED!"
+    tar -C "${TMP_DIR}" -xzf "${TMP_DIR}/${GO_FILE}"
+    git clone https://www.bamsoftware.com/git/dnstt.git "${TMP_DIR}/dnstt-src"
+    (cd "${TMP_DIR}/dnstt-src/dnstt-server" && GOTOOLCHAIN=local CGO_ENABLED=0 "${TMP_DIR}/go/bin/go" build -trimpath -ldflags="-s -w" -o "${TMP_DIR}/dnstt-server" .)
+    install -m 755 "${TMP_DIR}/dnstt-server" /usr/local/bin/dnstt-server
+fi
+id -u dnstt >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin dnstt
+ok "dnstt-server ready (user: dnstt)"
+
+# 2a. Install QYRIX-Only SlowDNS server (qxdnstt-server, QXA1 handshake + per-VPS lock key)
+if [[ ! -x /usr/local/bin/qxdnstt-server ]]; then
+    SCRIPT_DIR_QX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    QX_LOCAL="${SCRIPT_DIR_QX}/dist/qxdnstt-server-linux-${GO_ARCH}"
+    QX_URL="${QXDNSTT_URL:-https://github.com/aethxrix/slowdns-v2ray-manager/releases/latest/download/qxdnstt-server-linux-${GO_ARCH}}"
+    if [[ -f "$QX_LOCAL" ]]; then
+        install -m 755 "$QX_LOCAL" /usr/local/bin/qxdnstt-server
+        ok "qxdnstt-server installed from local dist/ (${GO_ARCH})"
+    elif curl -fsSL --retry 3 --max-time 60 -o "${TMP_DIR}/qxdnstt-server" "$QX_URL"; then
+        install -m 755 "${TMP_DIR}/qxdnstt-server" /usr/local/bin/qxdnstt-server
+        ok "qxdnstt-server downloaded (${GO_ARCH})"
+    else
+        warn "qxdnstt-server unavailable for ${GO_ARCH}; falling back to standard dnstt-server"
+    fi
+fi
+
+
+# 3. Install Menu package (prefer local repo files, fallback to GitHub)
+log "Installing SlowDNS + V2Ray Pro Manager..."
+SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p /usr/local/lib/slowdns-v2ray/slowdns_menu
+for f in __init__.py core.py ui.py cli.py; do
+    if [[ -f "${SCRIPT_ROOT}/slowdns_menu/${f}" ]]; then
+        cp "${SCRIPT_ROOT}/slowdns_menu/${f}" "/usr/local/lib/slowdns-v2ray/slowdns_menu/${f}"
+    else
+        curl -fsSL --retry 3 --max-time 30 -o "/usr/local/lib/slowdns-v2ray/slowdns_menu/${f}" "${REPO_RAW}/slowdns_menu/${f}"
+    fi
+done
+if [[ -f "${SCRIPT_ROOT}/menu" ]]; then
+    cp "${SCRIPT_ROOT}/menu" /usr/local/bin/menu
+else
+    curl -fsSL --retry 3 --max-time 30 -o /usr/local/bin/menu "${REPO_RAW}/menu"
+fi
+chmod 755 /usr/local/bin/menu
+ln -sf /usr/local/bin/menu /usr/local/bin/slowdns-menu
+python3 -m py_compile /usr/local/bin/menu /usr/local/lib/slowdns-v2ray/slowdns_menu/*.py
+
+# 4. Keys & JSON-safe Config
+mkdir -p /etc/slowdns-v2ray
+chown root:dnstt /etc/slowdns-v2ray; chmod 750 /etc/slowdns-v2ray
+if [[ ! -f /etc/slowdns-v2ray/server.key ]]; then
+    if [[ -x /usr/local/bin/qxdnstt-server ]]; then
+        /usr/local/bin/qxdnstt-server -gen-key -privkey-file /etc/slowdns-v2ray/server.key -pubkey-file /etc/slowdns-v2ray/server.pub -qxkey-file /etc/slowdns-v2ray/server.qxkey
+    else
+        /usr/local/bin/dnstt-server -gen-key -privkey-file /etc/slowdns-v2ray/server.key -pubkey-file /etc/slowdns-v2ray/server.pub
+    fi
+fi
+if [[ ! -f /etc/slowdns-v2ray/server.qxkey && -x /usr/local/bin/qxdnstt-server ]]; then
+    /usr/local/bin/qxdnstt-server -gen-qx-key -qxkey-file /etc/slowdns-v2ray/server.qxkey
+fi
+chown root:dnstt /etc/slowdns-v2ray/server.key; chmod 640 /etc/slowdns-v2ray/server.key; chmod 644 /etc/slowdns-v2ray/server.pub
+if [[ -f /etc/slowdns-v2ray/server.qxkey ]]; then
+    chown root:dnstt /etc/slowdns-v2ray/server.qxkey; chmod 640 /etc/slowdns-v2ray/server.qxkey
+fi
+[[ -f /etc/slowdns-v2ray/config.json ]] && cp -a /etc/slowdns-v2ray/config.json "/etc/slowdns-v2ray/config.json.bak.$(date +%Y%m%d-%H%M%S)"
+
+python3 - "$DETECTED_IP" "$NS_DOMAIN" "$A_DOMAIN" "$SLOWDNS_PORT" "$UDP53_REDIRECT" "$V2RAY_BIND" "$V2RAY_PORT" "$TWEAK_PROFILE" << 'PYCFG'
+import json, os, sys
+ip, ns, ad, sp, redir, vb, vp, tw = sys.argv[1:9]
+cfg = {
+    "server_ip": ip, "ns_domain": ns, "a_domain": ad, "slowdns_port": int(sp),
+    "udp53_redirect": redir.lower() == "true", "v2ray_bind": vb, "v2ray_port": int(vp),
+    "vless_ws_port": 10001, "vmess_ws_port": 10002, "vmess_tcp_port": 10003, "api_port": 10085,
+    "vless_ws_path": "/vless", "vmess_ws_path": "/vmess", "dns_mtu": 1232,
+    "slowdns_mode": "qx", "auto_disable_expired": True, "tweak_profile": tw,
+    "auto_reboot": {"enabled": False, "mode": "daily", "hour": 4, "minute": 0, "interval_hours": 12, "weekday": 0, "soft_only": False},
+}
+open("/etc/slowdns-v2ray/config.json", "w").write(json.dumps(cfg, indent=2) + "\n")
+os.chmod("/etc/slowdns-v2ray/config.json", 0o644)
+PYCFG
+
+# 5. Login banner, 1GB Swap, Fail2Ban, UFW, Cron
+if [[ -f /root/.bashrc ]] && ! grep -q "SlowDNS + V2Ray Manager login hint" /root/.bashrc; then
+    cat >> /root/.bashrc << 'EOF'
+
+# SlowDNS + V2Ray Manager login hint
+if [[ $- == *i* ]]; then
+    echo -e "\033[38;5;37m╔══════════════════════════════════════════════════════════════════════╗\033[0m"
+    echo -e "\033[38;5;37m║\033[0m  \033[1;97mSLOW DNS + V2RAY MANAGER v1.0.0\033[0m  \033[38;5;245m│\033[0m  \033[1;38;5;50mScript by Terousd\033[0m  ▸  Type \033[1;38;5;48mmenu\033[0m \033[38;5;37m║\033[0m"
+    echo -e "\033[38;5;37m║\033[0m  \033[38;5;111mTelegram:\033[0m \033[97m@about_terousd (https://t.me/about_terousd)\033[0m                \033[38;5;37m║\033[0m"
+    echo -e "\033[38;5;37m╚══════════════════════════════════════════════════════════════════════╝\033[0m"
+fi
+EOF
+fi
+
+if ! swapon --show 2>/dev/null | grep -q "/swapfile"; then
+    if (fallocate -l 1G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=1024 status=none) \
+        && chmod 600 /swapfile && mkswap /swapfile >/dev/null 2>&1 && swapon /swapfile 2>/dev/null; then
+        grep -q "^/swapfile " /etc/fstab 2>/dev/null || echo "/swapfile none swap sw 0 0" >> /etc/fstab
+        sysctl -w vm.swappiness=10 >/dev/null 2>&1 || true
+    else
+        rm -f /swapfile; warn "Swap skipped (container kernel)."
+    fi
+fi
+
+F2B_BACKEND="auto"; F2B_EXTRA=""
+if python3 -c "import systemd.journal" 2>/dev/null; then
+    F2B_BACKEND="systemd"
+    F2B_EXTRA="journalmatch = _SYSTEMD_UNIT=ssh.service + _SYSTEMD_UNIT=sshd.service + _COMM=sshd"
+fi
+mkdir -p /etc/fail2ban/jail.d
+cat > /etc/fail2ban/jail.d/sshd.local << EOF
+[sshd]
+enabled = true
+port = $(echo "$SSH_PORTS" | paste -sd, -)
+backend = ${F2B_BACKEND}
+${F2B_EXTRA}
+maxretry = 5
+findtime = 10m
+bantime = 1h
+EOF
+
+cat > /etc/cron.d/slowdns-v2ray-expiry << 'EOF'
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+*/5 * * * * root /usr/local/bin/menu --enforce >/dev/null 2>&1
+EOF
+chmod 644 /etc/cron.d/slowdns-v2ray-expiry
+
+if [[ "$HAS_SYSTEMD" -eq 1 ]]; then
+    systemctl enable --now fail2ban >/dev/null 2>&1 || true
+    systemctl restart fail2ban >/dev/null 2>&1 || true
+    ufw default deny incoming >/dev/null 2>&1 || true
+    ufw default allow outgoing >/dev/null 2>&1 || true
+    for sp in $SSH_PORTS; do ufw allow "${sp}/tcp" comment "SSH" >/dev/null 2>&1 || true; done
+    ufw allow "${SLOWDNS_PORT}/udp" comment "SlowDNS" >/dev/null 2>&1 || true
+    [[ "$UDP53_REDIRECT" == "true" ]] && ufw allow "53/udp" comment "SlowDNS-Redirect" >/dev/null 2>&1 || true
+    [[ "$V2RAY_BIND" == "0.0.0.0" ]] && ufw allow "${V2RAY_PORT}/tcp" comment "V2Ray" >/dev/null 2>&1 || true
+    ufw --force enable >/dev/null 2>&1 || true
+    systemctl daemon-reload
+    systemctl enable xray >/dev/null 2>&1 || true
+    [[ ! -f /etc/slowdns-v2ray/users.json ]] && /usr/local/bin/menu --create "${INIT_USER}" --protocol both --days 30 --quota-gb 0
+    /usr/local/bin/menu --tweak "${TWEAK_PROFILE}"
+    /usr/local/bin/menu --backup >/dev/null 2>&1 || true
+else
+    python3 - "${INIT_USER}" << 'PYOFF'
+import datetime, sys, uuid
+sys.path.insert(0, "/usr/local/lib/slowdns-v2ray")
+from slowdns_menu import core
+cfg, users = core.load_config(), core.load_users()
+if not users:
+    t = datetime.date.today()
+    users.append(core.normalize_user({"username": sys.argv[1], "uuid": str(uuid.uuid4()), "protocol": "both", "created": t.isoformat(), "expires": (t + datetime.timedelta(days=30)).isoformat(), "enabled": True, "quota_gb": 0, "used_bytes": 0, "disable_reason": ""}))
+    core.save_json_atomic(core.USERS_FILE, users)
+core.sync_xray(cfg, users, restart=False, flush_stats=False)
+PYOFF
+fi
+
+echo ""
+ok "Installation complete on ${OS_PRETTY} (${ARCH_RAW})!"
+echo -e "Type ${BOLD}${GREEN}menu${RESET} anytime to open the Slow DNS + V2Ray Manager v1.0.0 (Script by Terousd)."
+echo -e "Telegram Channel: ${CYAN}https://t.me/about_terousd${RESET}"
