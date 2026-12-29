@@ -75,12 +75,22 @@ def action_create_user():
     if uid_note:
         print(f"{YELLOW}{uid_note}{RESET}")
 
+    dl_s = input("Device limit? (0 = unlimited, 1+ = freeze on extra device, default 0): ").strip()
+    try:
+        max_devices = 0 if dl_s == "" else int(dl_s)
+        if max_devices < 0:
+            raise ValueError()
+    except ValueError:
+        print(f"{RED}Invalid device limit.{RESET}")
+        return
+
     today = datetime.date.today()
     expires = "unlimited" if days == 0 else (today + datetime.timedelta(days=days)).isoformat()
     user = core.normalize_user({
         "username": username, "uuid": resolved_uid, "protocol": p_map[p_ch],
         "created": today.isoformat(), "expires": expires, "enabled": True,
         "quota_gb": quota_gb, "used_bytes": 0, "disable_reason": "",
+        "max_devices": max_devices, "qx_key": core.generate_user_qx_key(),
     })
     try:
         with core.state_lock():
@@ -119,10 +129,15 @@ def action_manage_user():
     print(box_row(f"  {badge(3, CYAN)} {WHITE}Set Data Quota (GB)        {RESET} {CYAN}[{core.format_quota(u.get('quota_gb', 0))}]{RESET}", color=BLUE))
     print(box_row(f"  {badge(4, ORANGE)} {WHITE}Reset Traffic Counter to 0 {RESET} {SLATE}[{core.format_bytes(u.get('used_bytes', 0))}]{RESET}", color=BLUE))
     print(box_row(f"  {badge(5, MAGENTA)} {WHITE}Change Protocol            {RESET} {MAGENTA}[{u.get('protocol', 'both').upper()}]{RESET}", color=BLUE))
+    qst = core.get_user_qx_status(u)
+    dl_lbl = f"{RED}FROZEN {len(qst['devices'])}/{qst['maxDevices']}{RESET}" if qst["frozen"] else (f"{len(qst['devices'])}/{qst['maxDevices']}" if qst["maxDevices"] > 0 else "unlimited")
     print(box_row(f"  {badge(6, RED)} {RED}Change / Custom UUID{RESET}        {SLATE}(breaks old links){RESET}", color=BLUE))
+    print(box_row(f"  {badge(7, CYAN)} {WHITE}Change Device Limit        {RESET} {CYAN}[{dl_lbl}]{RESET}", color=BLUE))
+    print(box_row(f"  {badge(8, GREEN)} {WHITE}Unfreeze / Reset Devices   {RESET} {SLATE}(clears seen phones){RESET}", color=BLUE))
+    print(box_row(f"  {badge(9, YELLOW)} {WHITE}Rotate User QX Lock Key    {RESET} {SLATE}(cuts off old key){RESET}", color=BLUE))
     print(box_row(f"  {badge(0, SLATE)} {WHITE}Back{RESET}", color=BLUE))
     print(box_bottom(color=BLUE))
-    ch = input(f"  {BLUE}▸{RESET} {BOLD}Select option [0-6]:{RESET} ").strip()
+    ch = input(f"  {BLUE}▸{RESET} {BOLD}Select option [0-9]:{RESET} ").strip()
 
     if ch == "1":
         try:
@@ -183,6 +198,29 @@ def action_manage_user():
         if uid_note:
             print(f"{YELLOW}{uid_note}{RESET}")
         u["uuid"] = resolved_uid
+    elif ch == "7":
+        try:
+            dl = int(input("New device limit (0 = unlimited, 1+ = freeze on extra device): ").strip())
+            if dl < 0:
+                raise ValueError()
+        except ValueError:
+            print(f"{RED}Invalid device limit.{RESET}")
+            return
+        u["max_devices"] = dl
+        if not u.get("qx_key"):
+            u["qx_key"] = core.generate_user_qx_key()
+    elif ch == "8":
+        if not u.get("qx_key"):
+            print(f"{YELLOW}This user uses the legacy shared key (set a device limit first to assign a per-user key).{RESET}")
+            return
+        mode = input("  1) Unfreeze only (keep seen phones)   2) Reset phones & unfreeze [default 2]: ").strip() or "2"
+        core.reset_user_qx_devices(u, unfreeze_only=(mode == "1"))
+        print(f"{GREEN}Updated device state for '{u['username']}'.{RESET}")
+        return
+    elif ch == "9":
+        if input(f"{YELLOW}Rotate QX Lock Key for '{u['username']}'? Old key stops working. [y/N]: {RESET}").strip().lower() != "y":
+            return
+        u["qx_key"] = core.generate_user_qx_key()
     else:
         return
 
@@ -201,7 +239,7 @@ def action_manage_user():
             core.sync_xray(cfg, fresh, restart=True, flush_stats=flush)
             core.save_json_atomic(core.USERS_FILE, fresh)
         print(f"{GREEN}Updated user '{u['username']}' successfully.{RESET}")
-        if ch in ("5", "6"):
+        if ch in ("5", "6", "7", "9"):
             ui.print_user_config(cfg, u)
     except Exception as e:
         print(f"{RED}Error updating user: {e}{RESET}")
@@ -824,6 +862,7 @@ def cli():
     p.add_argument("--protocol", choices=["both", "vless", "vmess"], default="both")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--quota-gb", type=float, default=0)
+    p.add_argument("--max-devices", type=int, default=0, help="Per-user device limit (0=unlimited, 1+=freeze on extra device)")
     p.add_argument("--delete", metavar="USERNAME")
     p.add_argument("--uninstall", action="store_true", help="Completely uninstall SlowDNS + V2Ray and reset VPS")
     p.add_argument("--yes", action="store_true", help="Skip interactive confirmation for --uninstall")
@@ -925,8 +964,8 @@ def cli():
         except ValueError as e:
             print(str(e), file=sys.stderr)
             sys.exit(1)
-        if args.days < 0 or args.quota_gb < 0:
-            print("--days and --quota-gb must be >= 0.", file=sys.stderr)
+        if args.days < 0 or args.quota_gb < 0 or args.max_devices < 0:
+            print("--days, --quota-gb, and --max-devices must be >= 0.", file=sys.stderr)
             sys.exit(1)
         with core.state_lock():
             cfg, users = core.load_config(), core.load_users()
@@ -942,6 +981,7 @@ def cli():
                 "username": uname, "uuid": resolved_uid, "protocol": args.protocol,
                 "created": today.isoformat(), "expires": exp, "enabled": True,
                 "quota_gb": args.quota_gb, "used_bytes": 0, "disable_reason": "",
+                "max_devices": args.max_devices, "qx_key": core.generate_user_qx_key(),
             })
             users.append(user)
             core.sync_xray(cfg, users, restart=True)

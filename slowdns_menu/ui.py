@@ -249,15 +249,20 @@ def print_users_table(users, cfg=None):
     live = core.query_xray_user_stats(cfg, reset=False)
     print()
     print(box_top(f"REGISTERED USERS ({len(users)})"))
-    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'USERNAME':<14} {'PROTO':<7} {'USAGE / QUOTA':<21} {'LEFT':<12} {'STATE'}{RESET}"))
+    print(box_row(f"  {BOLD}{SLATE}{'#':<3} {'USERNAME':<13} {'PROTO':<6} {'USAGE / QUOTA':<19} {'DEV':<7} {'LEFT':<9} {'STATE'}{RESET}"))
     print(box_sep())
     for idx, u in enumerate(users, 1):
         extra = live.get(u["username"], {}).get("total", 0)
         used = int(u.get("used_bytes", 0) or 0) + extra
         usage_col = f"{core.format_bytes(used)} / {core.format_quota(u.get('quota_gb', 0))}"
+        qst = core.get_user_qx_status(u)
+        lim_s = str(qst["maxDevices"]) if qst["maxDevices"] > 0 else "∞"
+        dev_col = f"{len(qst['devices'])}/{lim_s}" if qst["perUserKey"] else "-"
         if not u.get("enabled", True):
             r = u.get("disable_reason", "")
             st = f"{RED}□ {r or 'DISABLED'}{RESET}"
+        elif qst["frozen"]:
+            st = f"{RED}□ FROZEN{RESET}"
         elif core.is_user_expired(u):
             st = f"{RED}□ EXPIRED{RESET}"
         elif core.is_user_over_quota(u, extra_bytes=extra):
@@ -265,9 +270,9 @@ def print_users_table(users, cfg=None):
         else:
             st = f"{GREEN}■ ACTIVE{RESET}"
         print(box_row(
-            f"  {SLATE}{idx:<3}{RESET} {BOLD}{WHITE}{u['username']:<14}{RESET} "
-            f"{CYAN}{u.get('protocol', 'both').upper():<7}{RESET} {usage_col:<21} "
-            f"{YELLOW}{core.days_remaining(u):<12}{RESET} {st}"
+            f"  {SLATE}{idx:<3}{RESET} {BOLD}{WHITE}{u['username']:<13}{RESET} "
+            f"{CYAN}{u.get('protocol', 'both').upper():<6}{RESET} {usage_col:<19} "
+            f"{MAGENTA}{dev_col:<7}{RESET} {YELLOW}{core.days_remaining(u):<9}{RESET} {st}"
         ))
     print(box_bottom())
 
@@ -275,7 +280,8 @@ def print_users_table(users, cfg=None):
 def print_user_config(cfg, user, show_qr=False):
     pubkey = core.get_pubkey()
     qx_mode = os.path.isfile(core.QXDNSTT_BIN)
-    qxkey = core.get_qxkey() if qx_mode else ""
+    qxkey = core.get_user_qxkey(user) if qx_mode else ""
+    qst = core.get_user_qx_status(user)
     links = core.make_links(cfg, user)
     live = core.query_xray_user_stats(cfg, reset=False).get(user["username"], {})
     total_used = int(user.get("used_bytes", 0) or 0) + int(live.get("total", 0) or 0)
@@ -285,6 +291,12 @@ def print_user_config(cfg, user, show_qr=False):
     print(box_row(f"  {SLATE}UUID       {RESET} {YELLOW}{user['uuid']}{RESET}"))
     print(box_row(f"  {SLATE}Protocol   {RESET} {CYAN}{user.get('protocol', 'both').upper()}{RESET}   {SLATE}│   Expires:{RESET} {user.get('expires', 'unlimited')} ({core.days_remaining(user)})"))
     print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
+    lim_str = (
+        f"{RED}FROZEN ({len(qst['devices'])}/{qst['maxDevices']}){RESET}"
+        if qst["frozen"]
+        else (f"{GREEN}{len(qst['devices'])}/{qst['maxDevices']} device(s){RESET}" if qst["maxDevices"] > 0 else f"{WHITE}Unlimited{RESET}")
+    )
+    print(box_row(f"  {SLATE}Dev Limit  {RESET} {lim_str}"))
     print(box_sep("SLOWDNS ENDPOINT"))
     print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
     mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"

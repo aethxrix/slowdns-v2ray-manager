@@ -32,12 +32,17 @@ menu
   - Auto-frees Ubuntu `systemd-resolved` UDP 53 stub, configures UFW (detecting real SSH ports including Ubuntu `ssh.socket`), Fail2Ban (`ssh.service` + `sshd.service`), and 1GB Swap.
 - **Backup & Restore:** Validated `.tar.gz` archives (`chmod 600`) with JSON + `xray -test` pre-checks and automatic rollback.
 
-## QYRIX-Only SlowDNS (`QXA1`)
+## QYRIX-Only SlowDNS (`QXA1`) & Per-User Device Limits
 
-1-click installs `qxdnstt-server` (`amd64` & `arm64`) with a unique per-VPS **`QX Lock Key`** (`server.qxkey`). Create a user (`menu` → `1` or `3`), then copy **`NS Domain`**, **`Public Key`**, **`QX Lock Key`**, and **`VLESS/VMess`** directly into **QYRIX Custom** (`+ New config`).
+1-click installs `qxdnstt-server` (`amd64` & `arm64`). Every user gets their own unique **`QX Lock Key`** and optional **VPS-side device limit** (`0` = unlimited, `1+` = freeze that user on extra device inside the encrypted `QXA1` handshake — no `.qc` files or tokens needed).
+
+1. Run `menu` → **`1. Create User`** (set days, GB quota, UUID, and device limit).
+2. Copy **`NS Domain`**, **`Public Key`**, **`QX Lock Key`**, and **`VLESS/VMess`** directly into **QYRIX Custom** (`+ New config`).
+3. Manage limits, unfreeze, reset phones, or rotate a user's key anytime in `menu` → **`4. Manage User`**.
 
 ```bash
 menu --qx-info
+menu --create user1 --protocol vless --days 30 --quota-gb 50 --max-devices 1
 ```
 
 ## CLI Shortcuts

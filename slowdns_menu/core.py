@@ -9,6 +9,7 @@ import json
 import os
 import pwd
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -372,7 +373,112 @@ def normalize_user(u):
     u.setdefault("quota_gb", 0)
     u.setdefault("used_bytes", 0)
     u.setdefault("disable_reason", "")
+    u.setdefault("max_devices", 0)
+    u.setdefault("qx_key", "")
+    try:
+        u["max_devices"] = max(0, int(u.get("max_devices", 0) or 0))
+    except (TypeError, ValueError):
+        u["max_devices"] = 0
     return u
+
+
+def generate_user_qx_key():
+    return secrets.token_hex(32)
+
+
+def get_user_qxkey(user):
+    k = str((user or {}).get("qx_key", "") or "").strip().lower()
+    if len(k) == 64:
+        return k
+    return get_qxkey()
+
+
+def _load_qx_limits_doc():
+    if os.path.exists(QX_LIMITS_FILE):
+        try:
+            with open(QX_LIMITS_FILE, "r", encoding="utf-8") as f:
+                doc = json.load(f)
+            if isinstance(doc, dict):
+                doc.setdefault("configs", {})
+                doc.setdefault("users", {})
+                return doc
+        except Exception:
+            pass
+    return {"configs": {}, "users": {}}
+
+
+def _save_qx_limits_doc(doc):
+    os.makedirs(QX_LIMITS_DIR, exist_ok=True)
+    tmp = QX_LIMITS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+    try:
+        pw = pwd.getpwnam("dnstt")
+        os.chown(tmp, pw.pw_uid, pw.pw_gid)
+    except Exception:
+        pass
+    os.chmod(tmp, 0o660)
+    os.replace(tmp, QX_LIMITS_FILE)
+
+
+def sync_qx_limits(users=None):
+    users = load_users() if users is None else users
+    doc = _load_qx_limits_doc()
+    old_users = doc.get("users") or {}
+    new_users = {}
+    has_per_user = False
+    for u in users:
+        k = str(u.get("qx_key", "") or "").strip().lower()
+        if len(k) != 64:
+            continue
+        has_per_user = True
+        prev = old_users.get(k) or {}
+        active = bool(u.get("enabled", True)) and not is_user_expired(u) and not is_user_over_quota(u)
+        new_users[k] = {
+            "label": u["username"],
+            "maxDevices": max(0, int(u.get("max_devices", 0) or 0)),
+            "devices": list(prev.get("devices") or []),
+            "frozen": bool(prev.get("frozen", False)),
+            "frozenAt": int(prev.get("frozenAt", 0) or 0),
+            "frozenBy": str(prev.get("frozenBy", "") or ""),
+            "disabled": not active,
+        }
+    doc["users"] = new_users
+    doc["allowSharedKey"] = not has_per_user
+    _save_qx_limits_doc(doc)
+
+
+def get_user_qx_status(user):
+    k = str((user or {}).get("qx_key", "") or "").strip().lower()
+    max_dev = max(0, int((user or {}).get("max_devices", 0) or 0))
+    if len(k) != 64:
+        return {"devices": [], "maxDevices": max_dev, "frozen": False, "frozenBy": "", "perUserKey": False}
+    entry = (_load_qx_limits_doc().get("users") or {}).get(k) or {}
+    return {
+        "devices": list(entry.get("devices") or []),
+        "maxDevices": max_dev,
+        "frozen": bool(entry.get("frozen", False)),
+        "frozenBy": str(entry.get("frozenBy", "") or ""),
+        "perUserKey": True,
+    }
+
+
+def reset_user_qx_devices(user, unfreeze_only=False):
+    k = str((user or {}).get("qx_key", "") or "").strip().lower()
+    if len(k) != 64:
+        return False
+    doc = _load_qx_limits_doc()
+    entry = (doc.get("users") or {}).get(k)
+    if not entry:
+        return False
+    entry["frozen"] = False
+    entry["frozenAt"] = 0
+    entry["frozenBy"] = ""
+    if not unfreeze_only:
+        entry["devices"] = []
+    _save_qx_limits_doc(doc)
+    return True
 
 
 def load_users():
@@ -738,6 +844,10 @@ def sync_xray(cfg=None, users=None, restart=True, flush_stats=True):
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
         raise
+    try:
+        sync_qx_limits(users)
+    except Exception:
+        pass
     if restart:
         res = subprocess.run([find_bin("systemctl"), "restart", "xray"], capture_output=True, text=True)
         if res.returncode != 0:
