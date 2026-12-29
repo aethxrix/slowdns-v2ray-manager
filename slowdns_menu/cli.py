@@ -305,10 +305,8 @@ def action_slowdns_settings():
         sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
         if sd_mode == "hc" and os.path.isfile(core.HC_SLOWDNS_BIN):
             sd_lbl = f"{CYAN}HC Handshake{RESET}"
-        elif sd_mode == "qx" and os.path.isfile(core.QXDNSTT_BIN):
-            sd_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
         else:
-            sd_lbl = f"{YELLOW}Standard (dnstt){RESET}"
+            sd_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
         print()
         print(box_top("SLOWDNS & TRANSPORT SETTINGS", color=CYAN))
         print(box_row(f"  {badge(1, CYAN)} {WHITE}Change NS Domain        {RESET} {YELLOW}{cfg['ns_domain']}{RESET}", color=CYAN))
@@ -429,9 +427,8 @@ def action_slowdns_settings():
             print(f"  {CYAN}1){RESET} QYRIX-Only (QXA1)   {GREEN}[qxdnstt-server]{RESET}")
             hc_st = f"{GREEN}installed{RESET}" if os.path.isfile(core.HC_SLOWDNS_BIN) else f"{RED}missing {core.HC_SLOWDNS_BIN}{RESET}"
             print(f"  {CYAN}2){RESET} HC Handshake        [{hc_st}]")
-            print(f"  {CYAN}3){RESET} Standard (dnstt)    {YELLOW}[open compat]{RESET}")
-            m_pick = input("  Choose mode [1-3]: ").strip()
-            mode_map = {"1": "qx", "2": "hc", "3": "standard"}
+            m_pick = input("  Choose mode [1-2]: ").strip()
+            mode_map = {"1": "qx", "2": "hc"}
             nxt = mode_map.get(m_pick)
             if not nxt:
                 print(f"{YELLOW}Cancelled.{RESET}")
@@ -446,7 +443,7 @@ def action_slowdns_settings():
                     c["slowdns_mode"] = nxt
                     core.update_dnstt_service(c, restart=True)
                     core.save_json_atomic(core.CONFIG_FILE, c, mode=0o644)
-                lbl_map = {"qx": "QYRIX-Only (QXA1)", "hc": "HC Handshake", "standard": "Standard (dnstt)"}
+                lbl_map = {"qx": "QYRIX-Only (QXA1)", "hc": "HC Handshake"}
                 print(f"{GREEN}SlowDNS mode switched to {lbl_map[nxt]}.{RESET}")
                 if nxt == "qx":
                     print(f"{YELLOW}QX Lock Key: {core.get_qxkey()}{RESET}")
@@ -962,7 +959,7 @@ def cli():
     p.add_argument("--tweak-status", action="store_true")
     p.add_argument("--qx-info", action="store_true", help="Show QYRIX-Only QXA1 public key & lock key")
     p.add_argument("--rotate-qxkey", action="store_true", help="Rotate per-VPS QXA1 lock key")
-    p.add_argument("--slowdns-mode", choices=["qx", "hc", "standard"], help="Switch SlowDNS handshake mode")
+    p.add_argument("--slowdns-mode", choices=["qx", "hc"], help="Switch SlowDNS handshake mode (qx or hc)")
     p.add_argument("--install-hc-bin", metavar="PATH", help="Install user-supplied HC SlowDNS server binary to /usr/local/bin/slowdns-hc")
     p.add_argument("--set-qyrix-token", metavar="TOKEN", help="Save QYRIX export API token (chmod 600)")
     p.add_argument("--export-qc", metavar="USERNAME", help="Export QYRIX Custom QXA1 .qc or link")

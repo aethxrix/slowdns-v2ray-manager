@@ -1040,16 +1040,12 @@ def update_dnstt_service(cfg, restart=True):
             raise RuntimeError(f"HC SlowDNS binary not installed at {HC_SLOWDNS_BIN}. Install with: menu --install-hc-bin /path/to/slowdns")
         exec_cmd = f"{HC_SLOWDNS_BIN} -udp :{slowdns_port} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
         desc = "SlowDNS (HC Handshake) Tunnel to V2Ray/Xray"
-    elif slowdns_mode == "qx" and os.path.isfile(QXDNSTT_BIN):
+    else:
+        if not os.path.isfile(QXDNSTT_BIN):
+            raise RuntimeError(f"qxdnstt-server binary not installed at {QXDNSTT_BIN}.")
         ensure_qxkey()
         exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
         desc = "SlowDNS (QYRIX-Only QXA1) Tunnel to V2Ray/Xray"
-    elif os.path.isfile(DNSTT_BIN):
-        exec_cmd = f"{DNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
-        desc = "SlowDNS (dnstt-server) Tunnel to V2Ray/Xray"
-    else:
-        exec_cmd = f"{QXDNSTT_BIN} -standard -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
-        desc = "SlowDNS (standard compat) Tunnel to V2Ray/Xray"
     unit = f"""[Unit]
 Description={desc}
 After=network-online.target xray.service

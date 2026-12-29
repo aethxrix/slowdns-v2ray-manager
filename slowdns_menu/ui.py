@@ -286,12 +286,10 @@ def print_user_config(cfg, user, show_qr=False):
     print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
     print(box_sep("SLOWDNS ENDPOINT"))
     print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
-    if qx_mode:
-        mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
-    elif hc_mode:
+    if hc_mode:
         mode_lbl = f"{CYAN}HC Handshake{RESET}"
     else:
-        mode_lbl = f"{YELLOW}Standard (dnstt){RESET}"
+        mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
     print(box_row(f"  {SLATE}Handshake  {RESET} {mode_lbl}"))
     print(box_row(f"  {SLATE}Public Key {RESET} {DIM}(64-char hex){RESET}"))
     print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
