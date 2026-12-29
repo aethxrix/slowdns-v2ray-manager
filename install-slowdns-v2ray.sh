@@ -295,22 +295,6 @@ if [[ ! -x /usr/local/bin/qxdnstt-server ]]; then
     fi
 fi
 
-# 2b. Optional HC Handshake binary (user-supplied via HC_BIN_URL or pre-installed at /usr/local/bin/slowdns-hc)
-if [[ ! -x /usr/local/bin/slowdns-hc && -n "${HC_BIN_URL:-}" ]]; then
-    if curl -fsSL --retry 3 --max-time 60 -o "${TMP_DIR}/slowdns-hc" "$HC_BIN_URL"; then
-        install -m 755 "${TMP_DIR}/slowdns-hc" /usr/local/bin/slowdns-hc
-        ok "slowdns-hc downloaded from HC_BIN_URL"
-    else
-        warn "Failed to download slowdns-hc from HC_BIN_URL"
-    fi
-fi
-DEFAULT_SLOWDNS_MODE="qx"
-if [[ -x /usr/local/bin/slowdns-hc ]]; then
-    DEFAULT_SLOWDNS_MODE="hc"
-else
-    warn "No HC binary at /usr/local/bin/slowdns-hc; starting in QX mode (install HC later with: menu --install-hc-bin /path/to/slowdns)"
-fi
-
 
 # 3. Install Menu package (prefer local repo files, fallback to GitHub)
 log "Installing SlowDNS + V2Ray Pro Manager..."
@@ -351,15 +335,15 @@ if [[ -f /etc/slowdns-v2ray/server.qxkey ]]; then
 fi
 [[ -f /etc/slowdns-v2ray/config.json ]] && cp -a /etc/slowdns-v2ray/config.json "/etc/slowdns-v2ray/config.json.bak.$(date +%Y%m%d-%H%M%S)"
 
-python3 - "$DETECTED_IP" "$NS_DOMAIN" "$A_DOMAIN" "$SLOWDNS_PORT" "$UDP53_REDIRECT" "$V2RAY_BIND" "$V2RAY_PORT" "$TWEAK_PROFILE" "$DEFAULT_SLOWDNS_MODE" << 'PYCFG'
+python3 - "$DETECTED_IP" "$NS_DOMAIN" "$A_DOMAIN" "$SLOWDNS_PORT" "$UDP53_REDIRECT" "$V2RAY_BIND" "$V2RAY_PORT" "$TWEAK_PROFILE" << 'PYCFG'
 import json, os, sys
-ip, ns, ad, sp, redir, vb, vp, tw, sm = sys.argv[1:10]
+ip, ns, ad, sp, redir, vb, vp, tw = sys.argv[1:9]
 cfg = {
     "server_ip": ip, "ns_domain": ns, "a_domain": ad, "slowdns_port": int(sp),
     "udp53_redirect": redir.lower() == "true", "v2ray_bind": vb, "v2ray_port": int(vp),
     "vless_ws_port": 10001, "vmess_ws_port": 10002, "vmess_tcp_port": 10003, "api_port": 10085,
     "vless_ws_path": "/vless", "vmess_ws_path": "/vmess", "dns_mtu": 1232,
-    "slowdns_mode": sm, "auto_disable_expired": True, "tweak_profile": tw,
+    "auto_disable_expired": True, "tweak_profile": tw,
     "auto_reboot": {"enabled": False, "mode": "daily", "hour": 4, "minute": 0, "interval_hours": 12, "weekday": 0, "soft_only": False},
 }
 open("/etc/slowdns-v2ray/config.json", "w").write(json.dumps(cfg, indent=2) + "\n")
@@ -446,5 +430,4 @@ fi
 echo ""
 ok "Installation complete on ${OS_PRETTY} (${ARCH_RAW})!"
 echo -e "Type ${BOLD}${GREEN}menu${RESET} anytime to open the Slow DNS + V2Ray Manager v1.0.0 (Script by Terousd)."
-echo -e "Active SlowDNS Mode: ${CYAN}${DEFAULT_SLOWDNS_MODE}${RESET}"
 echo -e "Telegram Channel: ${CYAN}https://t.me/QYRIX_Custom${RESET}"

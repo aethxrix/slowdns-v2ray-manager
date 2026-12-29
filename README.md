@@ -32,16 +32,12 @@ menu
   - Auto-frees Ubuntu `systemd-resolved` UDP 53 stub, configures UFW (detecting real SSH ports including Ubuntu `ssh.socket`), Fail2Ban (`ssh.service` + `sshd.service`), and 1GB Swap.
 - **Backup & Restore:** Validated `.tar.gz` archives (`chmod 600`) with JSON + `xray -test` pre-checks and automatic rollback.
 
-## SlowDNS Handshake Modes (`hc` & `qx`)
+## QYRIX-Only SlowDNS (`QXA1`) & Device Limits
 
-- **`hc` (HC Handshake — default when installed)**: uses your supplied `slowdns` binary at `/usr/local/bin/slowdns-hc` (pass `HC_BIN_URL=<url>` during install, or run `menu --install-hc-bin /path/to/slowdns` later). Because it's a third-party binary, it isn't bundled in this public repo.
-- **`qx` (QYRIX-Only `QXA1`)**: runs `qxdnstt-server` with per-VPS `server.qxkey` and VPS-side per-config device limit/freeze (`/var/lib/qxdnstt/qx_limits.json`). Switching to `qx` **requires a QYRIX export token** (prompted automatically in the menu, or pass `--set-qyrix-token <TOKEN>`).
-
-Switch anytime from `menu` → **8. SlowDNS Settings** → **8. SlowDNS Handshake Mode**, or via CLI:
+1-click installs `qxdnstt-server` (`amd64` & `arm64`) with per-VPS `server.qxkey` and VPS-side per-config device limit/freeze (`/var/lib/qxdnstt/qx_limits.json`).
 
 ```bash
-menu --slowdns-mode hc
-menu --slowdns-mode qx --set-qyrix-token <TOKEN>
+menu --qx-info
 menu --qx-limits
 menu --qx-unfreeze <CONFIG_ID>
 menu --qx-reset-devices <CONFIG_ID>

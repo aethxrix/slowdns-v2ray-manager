@@ -190,11 +190,7 @@ def header():
         f"  {CYAN}▸{RESET} {SLATE}BOOST   {RESET} {BOLD}{t_col}{t_lbl}{RESET} {SLATE}(MTU {cfg['dns_mtu']}){RESET}",
         f"  {CYAN}▸{RESET} {SLATE}REBOOT  {RESET} {ar_s}",
     ))
-    sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
-    if sd_mode == "hc" and os.path.isfile(core.HC_SLOWDNS_BIN):
-        mode_s = f"{BOLD}{CYAN}HC Handshake{RESET}"
-    else:
-        mode_s = f"{BOLD}{GREEN}QX (QYRIX-Only){RESET}"
+    mode_s = f"{BOLD}{GREEN}QX (QYRIX-Only){RESET}"
     qx_cfgs = core.list_qx_limits()
     frozen_cnt = sum(1 for e in qx_cfgs.values() if e.get("frozen"))
     lim_s = f"{RED}{frozen_cnt} Frozen{RESET}{SLATE}/{len(qx_cfgs)}{RESET}" if frozen_cnt else f"{WHITE}{len(qx_cfgs)} Tracked{RESET}"
@@ -283,9 +279,7 @@ def print_users_table(users, cfg=None):
 
 def print_user_config(cfg, user, show_qr=False):
     pubkey = core.get_pubkey()
-    sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
-    qx_mode = sd_mode == "qx" and os.path.isfile(core.QXDNSTT_BIN)
-    hc_mode = sd_mode == "hc" and os.path.isfile(core.HC_SLOWDNS_BIN)
+    qx_mode = os.path.isfile(core.QXDNSTT_BIN)
     qxkey = core.get_qxkey() if qx_mode else ""
     links = core.make_links(cfg, user)
     live = core.query_xray_user_stats(cfg, reset=False).get(user["username"], {})
@@ -298,10 +292,7 @@ def print_user_config(cfg, user, show_qr=False):
     print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
     print(box_sep("SLOWDNS ENDPOINT"))
     print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
-    if hc_mode:
-        mode_lbl = f"{CYAN}HC Handshake{RESET}"
-    else:
-        mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
+    mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
     print(box_row(f"  {SLATE}Handshake  {RESET} {mode_lbl}"))
     print(box_row(f"  {SLATE}Public Key {RESET} {DIM}(64-char hex){RESET}"))
     print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))
