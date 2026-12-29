@@ -967,6 +967,14 @@ def update_dnstt_service(cfg, restart=True):
         if has_user else "User=root\n"
     )
     ipt = find_bin("iptables", ("/usr/sbin/iptables", "/sbin/iptables"))
+    notrack_lines = (
+        f"ExecStartPre=-+{ipt} -t raw -D PREROUTING -p udp --dport {slowdns_port} -j NOTRACK\n"
+        f"ExecStartPre=-+{ipt} -t raw -I PREROUTING -p udp --dport {slowdns_port} -j NOTRACK\n"
+        f"ExecStartPre=-+{ipt} -t raw -D OUTPUT -p udp --sport {slowdns_port} -j NOTRACK\n"
+        f"ExecStartPre=-+{ipt} -t raw -I OUTPUT -p udp --sport {slowdns_port} -j NOTRACK\n"
+        f"ExecStopPost=-+{ipt} -t raw -D PREROUTING -p udp --dport {slowdns_port} -j NOTRACK\n"
+        f"ExecStopPost=-+{ipt} -t raw -D OUTPUT -p udp --sport {slowdns_port} -j NOTRACK\n"
+    ) if ipt else ""
     redir_lines = (
         f"ExecStartPre=-+{ipt} -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
         f"ExecStartPre=+{ipt} -t nat -A PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
@@ -994,7 +1002,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 {user_blk}Nice={int(prof.get("dnstt_nice", 0))}
-{redir_lines}ExecStart={exec_cmd}
+{notrack_lines}{redir_lines}ExecStart={exec_cmd}
 Restart=always
 RestartSec=3
 LimitNOFILE={int(prof.get("dnstt_nofile", 65535))}
@@ -1126,7 +1134,12 @@ def apply_tweak_profile(profile_key, keep_mtu=False):
         lines = [f"# SlowDNS + V2Ray Performance Boost: {prof['label']} ({key})"]
         cnt = 0
         bbr_ok = is_bbr_available()
-        for k, v in prof["sysctl"].items():
+        sysctl_map = dict(prof["sysctl"])
+        # Prevent SlowDNS UDP conntrack table exhaustion on low-RAM VPS hosts
+        sysctl_map.setdefault("net.netfilter.nf_conntrack_max", "131072")
+        sysctl_map.setdefault("net.netfilter.nf_conntrack_udp_timeout", "5")
+        sysctl_map.setdefault("net.netfilter.nf_conntrack_udp_timeout_stream", "15")
+        for k, v in sysctl_map.items():
             if k == "net.ipv4.tcp_congestion_control" and v == "bbr" and not bbr_ok:
                 continue
             if os.path.exists("/proc/sys/" + k.replace(".", "/")):
