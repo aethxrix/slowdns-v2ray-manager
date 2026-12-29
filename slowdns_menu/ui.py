@@ -271,7 +271,9 @@ def print_users_table(users, cfg=None):
 
 def print_user_config(cfg, user, show_qr=False):
     pubkey = core.get_pubkey()
-    qx_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower() == "qx" and os.path.isfile(core.QXDNSTT_BIN)
+    sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
+    qx_mode = sd_mode == "qx" and os.path.isfile(core.QXDNSTT_BIN)
+    hc_mode = sd_mode == "hc" and os.path.isfile(core.HC_SLOWDNS_BIN)
     qxkey = core.get_qxkey() if qx_mode else ""
     links = core.make_links(cfg, user)
     live = core.query_xray_user_stats(cfg, reset=False).get(user["username"], {})
@@ -284,7 +286,12 @@ def print_user_config(cfg, user, show_qr=False):
     print(box_row(f"  {SLATE}Data Usage {RESET} {core.format_bytes(total_used)} / {core.format_quota(user.get('quota_gb', 0))}"))
     print(box_sep("SLOWDNS ENDPOINT"))
     print(box_row(f"  {SLATE}NS Domain  {RESET} {BOLD}{CYAN}{cfg['ns_domain']}{RESET}"))
-    mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}" if qx_mode else f"{YELLOW}Standard (dnstt){RESET}"
+    if qx_mode:
+        mode_lbl = f"{GREEN}QYRIX-Only (QXA1){RESET}"
+    elif hc_mode:
+        mode_lbl = f"{CYAN}HC Handshake{RESET}"
+    else:
+        mode_lbl = f"{YELLOW}Standard (dnstt){RESET}"
     print(box_row(f"  {SLATE}Handshake  {RESET} {mode_lbl}"))
     print(box_row(f"  {SLATE}Public Key {RESET} {DIM}(64-char hex){RESET}"))
     print(box_row(f"  {BOLD}{YELLOW}{pubkey}{RESET}"))

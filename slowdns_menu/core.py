@@ -35,6 +35,7 @@ XRAY_BIN = "/usr/local/bin/xray"
 XRAY_CONFIG = "/usr/local/etc/xray/config.json"
 DNSTT_BIN = "/usr/local/bin/dnstt-server"
 QXDNSTT_BIN = "/usr/local/bin/qxdnstt-server"
+HC_SLOWDNS_BIN = "/usr/local/bin/slowdns-hc"
 DNSTT_SERVICE = "/etc/systemd/system/dnstt-server.service"
 XRAY_DROPIN_DIR = "/etc/systemd/system/xray.service.d"
 XRAY_BOOST_DROPIN = os.path.join(XRAY_DROPIN_DIR, "boost.conf")
@@ -987,6 +988,17 @@ def clear_udp53_redirects():
             subprocess.run([ipt, "-t", "nat"] + line.replace("-A ", "-D ", 1).split(), capture_output=True)
 
 
+def install_hc_binary(src_path):
+    src = os.path.abspath(str(src_path or "").strip())
+    if not os.path.isfile(src):
+        raise RuntimeError(f"HC SlowDNS binary not found: {src}")
+    tmp = f"{HC_SLOWDNS_BIN}.tmp"
+    shutil.copy2(src, tmp)
+    os.chmod(tmp, 0o755)
+    os.replace(tmp, HC_SLOWDNS_BIN)
+    return HC_SLOWDNS_BIN
+
+
 def update_dnstt_service(cfg, restart=True):
     ns_domain = cfg["ns_domain"]
     mtu = int(cfg.get("dns_mtu", 1232))
@@ -1018,8 +1030,12 @@ def update_dnstt_service(cfg, restart=True):
 
     dnstt_target_port = port
     slowdns_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
-    use_qx = (slowdns_mode == "qx") and os.path.isfile(QXDNSTT_BIN)
-    if use_qx:
+    if slowdns_mode == "hc":
+        if not os.path.isfile(HC_SLOWDNS_BIN):
+            raise RuntimeError(f"HC SlowDNS binary not installed at {HC_SLOWDNS_BIN}. Install with: menu --install-hc-bin /path/to/slowdns")
+        exec_cmd = f"{HC_SLOWDNS_BIN} -udp :{slowdns_port} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+        desc = "SlowDNS (HC Handshake) Tunnel to V2Ray/Xray"
+    elif slowdns_mode == "qx" and os.path.isfile(QXDNSTT_BIN):
         ensure_qxkey()
         exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
         desc = "SlowDNS (QYRIX-Only QXA1) Tunnel to V2Ray/Xray"
