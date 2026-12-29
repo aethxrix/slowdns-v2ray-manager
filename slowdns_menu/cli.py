@@ -438,6 +438,14 @@ def action_slowdns_settings():
                 print(f"{RED}HC binary not installed at {core.HC_SLOWDNS_BIN}.{RESET}")
                 print(f"{YELLOW}Install with: menu --install-hc-bin /path/to/slowdns{RESET}")
             else:
+                if nxt == "qx" and not core.get_qyrix_token():
+                    tok = input("  Enter QYRIX Export Token (saved chmod 600, Enter to cancel): ").strip()
+                    if not tok:
+                        print(f"{YELLOW}Cancelled — QYRIX export token is required for QX mode.{RESET}")
+                        pause()
+                        continue
+                    core.save_qyrix_token(tok)
+                    print(f"{GREEN}QYRIX export token saved (chmod 600).{RESET}")
                 with core.state_lock():
                     c = core.load_config()
                     c["slowdns_mode"] = nxt
@@ -1121,8 +1129,14 @@ def cli():
         dest = core.install_hc_binary(args.install_hc_bin)
         print(f"Installed HC SlowDNS binary to {dest}")
     elif args.slowdns_mode:
+        if args.set_qyrix_token:
+            core.save_qyrix_token(args.set_qyrix_token)
+            print("QYRIX export token saved (chmod 600).")
         if args.slowdns_mode == "hc" and not os.path.isfile(core.HC_SLOWDNS_BIN):
             print(f"HC binary not installed at {core.HC_SLOWDNS_BIN}. Use --install-hc-bin PATH first.", file=sys.stderr)
+            sys.exit(1)
+        if args.slowdns_mode == "qx" and not core.get_qyrix_token():
+            print("QYRIX export token required for QX mode. Run: menu --set-qyrix-token <TOKEN>", file=sys.stderr)
             sys.exit(1)
         with core.state_lock():
             c = core.load_config()
