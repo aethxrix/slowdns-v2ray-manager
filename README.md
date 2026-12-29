@@ -32,24 +32,12 @@ menu
   - Auto-frees Ubuntu `systemd-resolved` UDP 53 stub, configures UFW (detecting real SSH ports including Ubuntu `ssh.socket`), Fail2Ban (`ssh.service` + `sshd.service`), and 1GB Swap.
 - **Backup & Restore:** Validated `.tar.gz` archives (`chmod 600`) with JSON + `xray -test` pre-checks and automatic rollback.
 
-## QYRIX-Only SlowDNS (`QXA1`) & Device Limits
+## QYRIX-Only SlowDNS (`QXA1`)
 
-1-click installs `qxdnstt-server` (`amd64` & `arm64`) with per-VPS `server.qxkey` and VPS-side per-config device limit/freeze (`/var/lib/qxdnstt/qx_limits.json`).
+1-click installs `qxdnstt-server` (`amd64` & `arm64`) with a unique per-VPS **`QX Lock Key`** (`server.qxkey`). Create a user (`menu` → `1` or `3`), then copy **`NS Domain`**, **`Public Key`**, **`QX Lock Key`**, and **`VLESS/VMess`** directly into **QYRIX Custom** (`+ New config`).
 
 ```bash
 menu --qx-info
-menu --qx-limits
-menu --qx-unfreeze <CONFIG_ID>
-menu --qx-reset-devices <CONFIG_ID>
-```
-
-## Export QYRIX `.qc` & Share Links (`menu` → `16`)
-
-Choose **Quick Export** (`TXT`, `8.8.8.8:53`, locked, online link auto-deletes max 7d) or **Custom Export** (name, record type, transport, resolvers, tunnel count, TLS/SNI/Mux/Ads/QUIC/FakeDNS/VPN DNS, HWID, password, note, Telegram link).
-
-```bash
-menu --set-qyrix-token <TOKEN>
-menu --export-qc user1 --qc-link --qc-max-devices 1 --qc-link-days 7 --qc-expiry-days 0
 ```
 
 ## CLI Shortcuts

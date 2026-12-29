@@ -190,13 +190,8 @@ def header():
         f"  {CYAN}▸{RESET} {SLATE}BOOST   {RESET} {BOLD}{t_col}{t_lbl}{RESET} {SLATE}(MTU {cfg['dns_mtu']}){RESET}",
         f"  {CYAN}▸{RESET} {SLATE}REBOOT  {RESET} {ar_s}",
     ))
-    mode_s = f"{BOLD}{GREEN}QX (QYRIX-Only){RESET}"
-    qx_cfgs = core.list_qx_limits()
-    frozen_cnt = sum(1 for e in qx_cfgs.values() if e.get("frozen"))
-    lim_s = f"{RED}{frozen_cnt} Frozen{RESET}{SLATE}/{len(qx_cfgs)}{RESET}" if frozen_cnt else f"{WHITE}{len(qx_cfgs)} Tracked{RESET}"
-    print(box_cols(
-        f"  {CYAN}▸{RESET} {SLATE}MODE    {RESET} {mode_s}",
-        f"  {CYAN}▸{RESET} {SLATE}LIMITS  {RESET} {lim_s}",
+    print(box_row(
+        f"  {CYAN}▸{RESET} {SLATE}MODE    {RESET} {BOLD}{GREEN}QX (QYRIX-Only QXA1){RESET}"
     ))
     print(box_sep(tee_top=True))
     dots = "   ".join([
