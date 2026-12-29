@@ -26,6 +26,8 @@ USERS_FILE = os.path.join(BASE_DIR, "users.json")
 PRIVKEY_FILE = os.path.join(BASE_DIR, "server.key")
 PUBKEY_FILE = os.path.join(BASE_DIR, "server.pub")
 QXKEY_FILE = os.path.join(BASE_DIR, "server.qxkey")
+QYRIX_TOKEN_FILE = os.path.join(BASE_DIR, "qyrix_export.token")
+QYRIX_EXPORT_URL = os.environ.get("QYRIX_EXPORT_URL", "https://qxc.terousd.site/v1/vps/export-qc")
 BACKUP_DIR = "/root/backups"
 XRAY_BIN = "/usr/local/bin/xray"
 XRAY_CONFIG = "/usr/local/etc/xray/config.json"
@@ -732,6 +734,124 @@ def sync_xray(cfg=None, users=None, restart=True, flush_stats=True):
         res = subprocess.run([find_bin("systemctl"), "restart", "xray"], capture_output=True, text=True)
         if res.returncode != 0:
             raise RuntimeError(f"Failed to restart xray: {res.stderr or res.stdout}")
+
+
+
+def get_qyrix_token():
+    if os.path.exists(QYRIX_TOKEN_FILE):
+        with open(QYRIX_TOKEN_FILE, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    return os.environ.get("QYRIX_EXPORT_TOKEN", "").strip()
+
+
+def save_qyrix_token(token):
+    tok = str(token or "").strip()
+    if not tok:
+        raise ValueError("Token cannot be empty.")
+    os.makedirs(BASE_DIR, exist_ok=True)
+    tmp = QYRIX_TOKEN_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(tok + "\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, QYRIX_TOKEN_FILE)
+
+
+def export_qyrix_qc(
+    cfg,
+    user,
+    proto="VLESS",
+    online=False,
+    share_as_link=False,
+    max_devices=0,
+    link_ttl_days=7,
+    expiry_days=None,
+    hwid="",
+    password="",
+    note="",
+    tg="",
+    out_path=None,
+    token=None,
+):
+    tok = (token or get_qyrix_token()).strip()
+    if not tok:
+        raise RuntimeError("Missing QYRIX export token. Set it with: menu --set-qyrix-token <TOKEN>")
+    pubkey = get_pubkey()
+    qxkey = get_qxkey()
+    if len(pubkey) != 64:
+        raise RuntimeError("SlowDNS public key not found.")
+    if len(qxkey) != 64:
+        raise RuntimeError("QYRIX QX Lock Key not found (run menu --rotate-qxkey or reinstall).")
+    if expiry_days is None:
+        exp = user.get("expires", "unlimited")
+        if exp and exp != "unlimited":
+            try:
+                expiry_days = max(1, (datetime.date.fromisoformat(exp) - datetime.date.today()).days)
+            except ValueError:
+                expiry_days = 0
+        else:
+            expiry_days = 0
+    proto_u = proto.strip().upper()
+    if proto_u not in ("VLESS", "VMESS"):
+        proto_u = "VLESS"
+    ws_path = cfg.get("vmess_ws_path", "/vmess") if proto_u == "VMESS" else cfg.get("vless_ws_path", "/vless")
+    want_link = bool(share_as_link)
+    want_online = bool(online) or want_link
+    payload = {
+        "name": f"{user['username']} (QX SlowDNS)",
+        "serverAddress": str(cfg.get("server_ip", "")).strip(),
+        "serverPort": int(cfg.get("v2ray_port", 80)),
+        "protocol": proto_u,
+        "uuid": str(user["uuid"]).strip(),
+        "network": "WS",
+        "wsPath": ws_path,
+        "nsDomain": str(cfg.get("ns_domain", "")).strip(),
+        "publicKey": pubkey,
+        "qxLockKey": qxkey,
+        "dnsTransport": "UDP",
+        "slowDnsType": "AUTO",
+        "expiryDays": max(0, int(expiry_days or 0)),
+        "boundHardwareId": str(hwid or "").strip(),
+        "password": str(password or ""),
+        "note": str(note or "").strip(),
+        "telegramLink": str(tg or "").strip(),
+        "locked": True,
+        "online": want_online,
+        "maxDevices": max(0, int(max_devices or 0)) if want_online else 0,
+        "shareAsLink": want_link,
+        "linkTtlDays": max(1, min(7, int(link_ttl_days or 7))),
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        QYRIX_EXPORT_URL,
+        data=data,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {tok}",
+            "Content-Type": "application/json",
+            "User-Agent": "slowdns-v2ray-manager/1.1",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        try:
+            err_msg = json.loads(err_body).get("error") or err_body
+        except Exception:
+            err_msg = err_body or f"HTTP {e.code}"
+        raise RuntimeError(f"QYRIX export failed ({e.code}): {err_msg}")
+    except Exception as e:
+        raise RuntimeError(f"Could not reach QYRIX export server: {e}")
+
+    if want_link:
+        info = json.loads(raw.decode("utf-8"))
+        return info
+    dest = out_path or f"/root/{user['username']}_qx.qc"
+    with open(dest, "wb") as f:
+        f.write(raw)
+    os.chmod(dest, 0o600)
+    return {"ok": True, "mode": "file", "path": dest, "bytes": len(raw), "online": want_online}
 
 
 def clear_udp53_redirects():

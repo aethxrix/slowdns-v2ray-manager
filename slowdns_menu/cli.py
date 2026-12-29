@@ -754,6 +754,61 @@ def action_uninstall():
     sys.exit(0)
 
 
+
+def action_export_qc():
+    users = core.load_users()
+    user = pick_user(users, "Select user to export QYRIX .qc: ")
+    if not user:
+        return
+    if not core.get_qyrix_token():
+        tok = input("  Enter QYRIX Export Token (saved chmod 600): ").strip()
+        if not tok:
+            print(f"{RED}Export token required.{RESET}")
+            return
+        core.save_qyrix_token(tok)
+    cfg = core.load_config()
+    uproto = user.get("protocol", "both")
+    if uproto == "vless":
+        proto = "VLESS"
+    elif uproto == "vmess":
+        proto = "VMESS"
+    else:
+        p_ch = input("  Protocol [1=VLESS, 2=VMESS] (default 1): ").strip()
+        proto = "VMESS" if p_ch == "2" else "VLESS"
+    m_ch = input("  Export mode [1=Offline .qc, 2=Online .qc, 3=Online Share Link (max 7d)] (default 1): ").strip()
+    online = m_ch in ("2", "3")
+    share_link = m_ch == "3"
+    max_dev = 0
+    link_days = 7
+    if online:
+        raw_md = input("  Max devices [0=unlimited]: ").strip()
+        max_dev = int(raw_md) if raw_md.isdigit() else 0
+    if share_link:
+        raw_ld = input("  Link auto-delete days [1-7, default 7]: ").strip()
+        link_days = max(1, min(7, int(raw_ld))) if raw_ld.isdigit() else 7
+    hwid = input("  HWID lock (optional, comma-separated): ").strip()
+    pw = input("  Password lock (optional): ").strip()
+    note = input("  Note (optional): ").strip()
+    tg = input("  Telegram link (optional): ").strip()
+    out_path = ""
+    if not share_link:
+        default_out = f"/root/{user['username']}_qx.qc"
+        out_path = input(f"  Output .qc path [{default_out}]: ").strip() or default_out
+    try:
+        res = core.export_qyrix_qc(
+            cfg, user, proto=proto, online=online, share_as_link=share_link,
+            max_devices=max_dev, link_ttl_days=link_days, hwid=hwid, password=pw,
+            note=note, tg=tg, out_path=out_path or None,
+        )
+        if share_link:
+            print(f"{GREEN}Link created (auto-deletes in {link_days}d): {res.get('link')}{RESET}")
+            print(f"{CYAN}Deep link: {res.get('deepLink')}{RESET}")
+        else:
+            print(f"{GREEN}Exported locked QYRIX .qc ({res['bytes']} bytes): {res['path']}{RESET}")
+    except Exception as e:
+        print(f"{RED}Export failed: {e}{RESET}")
+
+
 def _dispatch(choice):
     if choice == "1":
         action_create_user(); pause()
@@ -785,6 +840,8 @@ def _dispatch(choice):
         action_enforce_or_prune(); pause()
     elif choice == "15":
         action_uninstall()
+    elif choice == "16":
+        action_export_qc(); pause()
     elif choice == "0":
         print("Bye!")
         sys.exit(0)
@@ -805,11 +862,11 @@ def main_menu():
         print(box_cols(f"  {badge(5, RED)} {WHITE}Delete User{RESET}", f"  {badge(11, BLUE)} {WHITE}Server Info, Logs & Monitor{RESET}"))
         print(box_cols(f"  {badge(6, GREEN)} {WHITE}Live Traffic & Online{RESET}", f"  {badge(12, GREEN)} {WHITE}Backup & Restore (.tar.gz){RESET}"))
         print(box_sep(tee_top=True))
-        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}   {SLATE}│{RESET}   {badge(14, ORANGE)} {WHITE}Enforce{RESET}   {SLATE}│{RESET}   {badge(15, RED)} {RED}Uninstall{RESET}   {SLATE}│{RESET}   {badge(0, SLATE)} {WHITE}Exit{RESET}"))
+        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}   {SLATE}│{RESET}   {badge(14, ORANGE)} {WHITE}Enforce{RESET}   {SLATE}│{RESET}   {badge(15, RED)} {RED}Uninstall{RESET}   {SLATE}│{RESET}   {badge(16, GREEN)} {WHITE}Export .qc{RESET}   {SLATE}│{RESET}   {badge(0, SLATE)} {WHITE}Exit{RESET}"))
         print(box_bottom())
         print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@about_terousd{RESET} {SLATE}(https://t.me/about_terousd){RESET}")
         try:
-            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-15]:{RESET} ").strip()
+            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-16]:{RESET} ").strip()
             _dispatch(choice)
         except (EOFError, KeyboardInterrupt):
             print(f"\n{YELLOW}Returned to main menu (press 0 to exit).{RESET}")
@@ -834,6 +891,13 @@ def cli():
     p.add_argument("--qx-info", action="store_true", help="Show QYRIX-Only QXA1 public key & lock key")
     p.add_argument("--rotate-qxkey", action="store_true", help="Rotate per-VPS QXA1 lock key")
     p.add_argument("--slowdns-mode", choices=["qx", "standard"], help="Switch SlowDNS handshake mode")
+    p.add_argument("--set-qyrix-token", metavar="TOKEN", help="Save QYRIX export API token (chmod 600)")
+    p.add_argument("--export-qc", metavar="USERNAME", help="Export locked QYRIX Custom QXA1 .qc or link")
+    p.add_argument("--qc-online", action="store_true", help="Wrap exported .qc with online verification")
+    p.add_argument("--qc-link", action="store_true", help="Upload as shareable link (auto-deletes max 7d)")
+    p.add_argument("--qc-max-devices", type=int, default=0, help="Max online devices (0=unlimited)")
+    p.add_argument("--qc-link-days", type=int, default=7, help="Auto-delete link after 1-7 days")
+    p.add_argument("--qc-out", metavar="PATH", default="", help="Output .qc file path")
     p.add_argument("--auto-reboot", metavar="SPEC")
     p.add_argument("--soft-reboot", action="store_true")
     p.add_argument("--backup", action="store_true")
@@ -984,6 +1048,25 @@ def cli():
             core.sync_xray(cfg, rem, restart=True)
             core.save_json_atomic(core.USERS_FILE, rem)
         print(f"Deleted user '{args.delete}'.")
+    elif args.set_qyrix_token:
+        core.save_qyrix_token(args.set_qyrix_token)
+        print("QYRIX export token saved (chmod 600).")
+    elif args.export_qc:
+        cfg, users = core.load_config(), core.load_users()
+        user = next((u for u in users if u["username"].lower() == args.export_qc.lower()), None)
+        if not user:
+            print(f"User '{args.export_qc}' not found.", file=sys.stderr)
+            sys.exit(1)
+        proto = "VMESS" if user.get("protocol") == "vmess" else "VLESS"
+        res = core.export_qyrix_qc(
+            cfg, user, proto=proto, online=args.qc_online, share_as_link=args.qc_link,
+            max_devices=args.qc_max_devices, link_ttl_days=args.qc_link_days,
+            out_path=args.qc_out or None,
+        )
+        if args.qc_link:
+            print(res.get("link", ""))
+        else:
+            print(f"Exported: {res['path']} ({res['bytes']} bytes)")
     elif args.uninstall:
         if args.yes:
             steps = core.uninstall_all(
