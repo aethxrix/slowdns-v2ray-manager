@@ -771,6 +771,7 @@ def export_qyrix_qc(
     cfg,
     user,
     proto="VLESS",
+    name="",
     online=False,
     share_as_link=False,
     max_devices=0,
@@ -780,6 +781,20 @@ def export_qyrix_qc(
     password="",
     note="",
     tg="",
+    slow_dns_type="AUTO",
+    dns_transport="UDP",
+    dns_resolvers=None,
+    vpn_dns_servers=None,
+    tunnel_count=1,
+    tls=False,
+    sni="",
+    ws_host="",
+    allow_insecure=False,
+    use_mux=False,
+    block_quic=True,
+    block_ads=False,
+    use_fake_dns=False,
+    locked=True,
     out_path=None,
     token=None,
 ):
@@ -807,25 +822,45 @@ def export_qyrix_qc(
     ws_path = cfg.get("vmess_ws_path", "/vmess") if proto_u == "VMESS" else cfg.get("vless_ws_path", "/vless")
     want_link = bool(share_as_link)
     want_online = bool(online) or want_link
+    qtype_u = str(slow_dns_type or "AUTO").strip().upper()
+    if qtype_u not in ("AUTO", "TXT", "NULL", "DNSKEY", "SVCB", "HTTPS", "ST", "FT", "RX", "VX"):
+        qtype_u = "AUTO"
+    trans_u = str(dns_transport or "UDP").strip().upper()
+    if trans_u not in ("UDP", "DOH", "DOT"):
+        trans_u = "UDP"
+    res_list = [str(r).strip() for r in (dns_resolvers or []) if str(r).strip()]
+    vpn_dns_list = [str(r).strip() for r in (vpn_dns_servers or []) if str(r).strip()]
+    cfg_name = str(name or "").strip() or f"{user['username']} (QX SlowDNS)"
     payload = {
-        "name": f"{user['username']} (QX SlowDNS)",
+        "name": cfg_name,
         "serverAddress": str(cfg.get("server_ip", "")).strip(),
         "serverPort": int(cfg.get("v2ray_port", 80)),
         "protocol": proto_u,
         "uuid": str(user["uuid"]).strip(),
         "network": "WS",
         "wsPath": ws_path,
+        "wsHost": str(ws_host or "").strip(),
+        "tls": bool(tls),
+        "sni": str(sni or "").strip(),
+        "allowInsecure": bool(allow_insecure),
         "nsDomain": str(cfg.get("ns_domain", "")).strip(),
         "publicKey": pubkey,
         "qxLockKey": qxkey,
-        "dnsTransport": "UDP",
-        "slowDnsType": "AUTO",
+        "dnsTransport": trans_u,
+        "slowDnsType": qtype_u,
+        "dnsResolvers": res_list,
+        "vpnDnsServers": vpn_dns_list,
+        "tunnelCount": max(1, min(4, int(tunnel_count or 1))),
+        "useMux": bool(use_mux),
+        "blockQuic": bool(block_quic),
+        "blockAds": bool(block_ads),
+        "useFakeDns": bool(use_fake_dns),
         "expiryDays": max(0, int(expiry_days or 0)),
         "boundHardwareId": str(hwid or "").strip(),
         "password": str(password or ""),
         "note": str(note or "").strip(),
         "telegramLink": str(tg or "").strip(),
-        "locked": True,
+        "locked": bool(locked),
         "online": want_online,
         "maxDevices": max(0, int(max_devices or 0)),
         "shareAsLink": want_link,

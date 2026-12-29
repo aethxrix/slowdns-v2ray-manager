@@ -775,9 +775,16 @@ def action_export_qc():
     else:
         p_ch = input("  Protocol [1=VLESS, 2=VMESS] (default 1): ").strip()
         proto = "VMESS" if p_ch == "2" else "VLESS"
+
+    default_name = f"{user['username']} (QX SlowDNS)"
+    cfg_name = input(f"  Config name [{default_name}]: ").strip() or default_name
+
     m_ch = input("  Export mode [1=Offline .qc, 2=Online .qc, 3=Online Share Link (max 7d)] (default 1): ").strip()
     online = m_ch in ("2", "3")
     share_link = m_ch == "3"
+    lock_ch = input("  Lock config? [Y/n] (default Y): ").strip().lower()
+    locked = lock_ch not in ("n", "no")
+
     max_dev = 0
     link_days = 7
     raw_md = input("  VPS device limit [0=unlimited, freezes if exceeded]: ").strip()
@@ -785,6 +792,48 @@ def action_export_qc():
     if share_link:
         raw_ld = input("  Link auto-delete days [1-7, default 7]: ").strip()
         link_days = max(1, min(7, int(raw_ld))) if raw_ld.isdigit() else 7
+
+    raw_exp = input("  Expiry days [Enter=user expiry, 0=never]: ").strip()
+    expiry_days = int(raw_exp) if raw_exp.isdigit() else None
+
+    print("  SlowDNS record: 1=TXT (fastest)  2=AUTO  3=HTTPS/RX  4=SVCB/VX  5=DNSKEY/FT  6=NULL")
+    qt_map = {"1": "TXT", "2": "AUTO", "3": "HTTPS", "4": "SVCB", "5": "DNSKEY", "6": "NULL"}
+    qt_ch = input("  Choose [1-6, default 1 TXT]: ").strip()
+    slow_dns_type = qt_map.get(qt_ch, "TXT")
+
+    tr_ch = input("  DNS transport [1=UDP, 2=DoH, 3=DoT] (default 1 UDP): ").strip()
+    dns_transport = {"2": "DOH", "3": "DOT"}.get(tr_ch, "UDP")
+    default_res = "8.8.8.8:53" if dns_transport == "UDP" else ""
+    res_prompt = f"  DNS resolver(s), comma-separated [{default_res or 'optional'}]: "
+    raw_res = input(res_prompt).strip() or default_res
+    dns_resolvers = [r.strip() for r in raw_res.split(",") if r.strip()]
+
+    raw_tc = input("  Tunnel count [1-4, default 1]: ").strip()
+    tunnel_count = max(1, min(4, int(raw_tc))) if raw_tc.isdigit() else 1
+
+    adv_ch = input("  Customize advanced options (TLS/SNI/Mux/Ads/QUIC/FakeDNS/VPN DNS)? [y/N]: ").strip().lower()
+    tls = False
+    sni = ""
+    ws_host = ""
+    allow_insecure = False
+    use_mux = False
+    block_quic = True
+    block_ads = False
+    use_fake_dns = False
+    vpn_dns_servers = []
+    if adv_ch in ("y", "yes"):
+        tls = input("    Enable TLS? [y/N]: ").strip().lower() in ("y", "yes")
+        if tls:
+            sni = input("    SNI (optional): ").strip()
+            allow_insecure = input("    Allow insecure TLS? [y/N]: ").strip().lower() in ("y", "yes")
+        ws_host = input("    WS Host header (optional): ").strip()
+        use_mux = input("    Enable Mux? [y/N]: ").strip().lower() in ("y", "yes")
+        block_quic = input("    Block QUIC (UDP 443)? [Y/n]: ").strip().lower() not in ("n", "no")
+        block_ads = input("    Block Ads? [y/N]: ").strip().lower() in ("y", "yes")
+        use_fake_dns = input("    Enable FakeDNS? [y/N]: ").strip().lower() in ("y", "yes")
+        raw_vdns = input("    Custom VPN DNS (comma-separated, optional): ").strip()
+        vpn_dns_servers = [d.strip() for d in raw_vdns.split(",") if d.strip()]
+
     hwid = input("  HWID lock (optional, comma-separated): ").strip()
     pw = input("  Password lock (optional): ").strip()
     note = input("  Note (optional): ").strip()
@@ -795,15 +844,21 @@ def action_export_qc():
         out_path = input(f"  Output .qc path [{default_out}]: ").strip() or default_out
     try:
         res = core.export_qyrix_qc(
-            cfg, user, proto=proto, online=online, share_as_link=share_link,
-            max_devices=max_dev, link_ttl_days=link_days, hwid=hwid, password=pw,
-            note=note, tg=tg, out_path=out_path or None,
+            cfg, user, proto=proto, name=cfg_name, online=online, share_as_link=share_link,
+            max_devices=max_dev, link_ttl_days=link_days, expiry_days=expiry_days,
+            hwid=hwid, password=pw, note=note, tg=tg,
+            slow_dns_type=slow_dns_type, dns_transport=dns_transport, dns_resolvers=dns_resolvers,
+            vpn_dns_servers=vpn_dns_servers, tunnel_count=tunnel_count,
+            tls=tls, sni=sni, ws_host=ws_host, allow_insecure=allow_insecure,
+            use_mux=use_mux, block_quic=block_quic, block_ads=block_ads, use_fake_dns=use_fake_dns,
+            locked=locked, out_path=out_path or None,
         )
         if share_link:
             print(f"{GREEN}Link created (auto-deletes in {link_days}d): {res.get('link')}{RESET}")
             print(f"{CYAN}Deep link: {res.get('deepLink')}{RESET}")
         else:
-            print(f"{GREEN}Exported locked QYRIX .qc ({res['bytes']} bytes): {res['path']}{RESET}")
+            lock_lbl = "locked" if locked else "unlocked"
+            print(f"{GREEN}Exported {lock_lbl} QYRIX .qc ({res['bytes']} bytes): {res['path']}{RESET}")
             if res.get("configId"):
                 lim_lbl = f"{max_dev} (freeze on violation)" if max_dev > 0 else "unlimited"
                 print(f"{CYAN}Config ID: {res['configId']} │ VPS Device Limit: {lim_lbl}{RESET}")
@@ -894,11 +949,31 @@ def cli():
     p.add_argument("--rotate-qxkey", action="store_true", help="Rotate per-VPS QXA1 lock key")
     p.add_argument("--slowdns-mode", choices=["qx", "standard"], help="Switch SlowDNS handshake mode")
     p.add_argument("--set-qyrix-token", metavar="TOKEN", help="Save QYRIX export API token (chmod 600)")
-    p.add_argument("--export-qc", metavar="USERNAME", help="Export locked QYRIX Custom QXA1 .qc or link")
+    p.add_argument("--export-qc", metavar="USERNAME", help="Export QYRIX Custom QXA1 .qc or link")
+    p.add_argument("--qc-name", metavar="NAME", default="", help="Custom config display name")
     p.add_argument("--qc-online", action="store_true", help="Wrap exported .qc with online verification")
     p.add_argument("--qc-link", action="store_true", help="Upload as shareable link (auto-deletes max 7d)")
+    p.add_argument("--qc-unlocked", action="store_true", help="Export unlocked/editable config")
     p.add_argument("--qc-max-devices", type=int, default=0, help="Max online devices (0=unlimited)")
     p.add_argument("--qc-link-days", type=int, default=7, help="Auto-delete link after 1-7 days")
+    p.add_argument("--qc-expiry-days", type=int, default=-1, help="Expiry days (-1=user expiry, 0=never)")
+    p.add_argument("--qc-type", default="TXT", help="SlowDNS record type (TXT, AUTO, HTTPS, SVCB, DNSKEY, NULL)")
+    p.add_argument("--qc-transport", choices=["UDP", "DOH", "DOT"], default="UDP", help="DNS transport")
+    p.add_argument("--qc-resolver", default="", help="DNS resolver(s), comma-separated")
+    p.add_argument("--qc-vpn-dns", default="", help="Custom VPN DNS server(s), comma-separated")
+    p.add_argument("--qc-tunnels", type=int, default=1, help="Parallel tunnels (1-4)")
+    p.add_argument("--qc-tls", action="store_true", help="Enable TLS")
+    p.add_argument("--qc-sni", default="", help="TLS SNI")
+    p.add_argument("--qc-ws-host", default="", help="WebSocket Host header")
+    p.add_argument("--qc-insecure", action="store_true", help="Allow insecure TLS")
+    p.add_argument("--qc-mux", action="store_true", help="Enable Mux")
+    p.add_argument("--qc-allow-quic", action="store_true", help="Do not block QUIC (UDP 443)")
+    p.add_argument("--qc-block-ads", action="store_true", help="Block ads")
+    p.add_argument("--qc-fakedns", action="store_true", help="Enable FakeDNS")
+    p.add_argument("--qc-hwid", default="", help="HWID lock (comma-separated)")
+    p.add_argument("--qc-password", default="", help="Password lock")
+    p.add_argument("--qc-note", default="", help="Config note")
+    p.add_argument("--qc-tg", default="", help="Telegram link")
     p.add_argument("--qc-out", metavar="PATH", default="", help="Output .qc file path")
     p.add_argument("--qx-limits", action="store_true", help="List VPS per-config device limits and frozen status")
     p.add_argument("--qx-unfreeze", metavar="CONFIG_ID", help="Unfreeze a frozen QXA1 config (keeps seen devices)")
@@ -1063,9 +1138,22 @@ def cli():
             print(f"User '{args.export_qc}' not found.", file=sys.stderr)
             sys.exit(1)
         proto = "VMESS" if user.get("protocol") == "vmess" else "VLESS"
+        res_list = [r.strip() for r in args.qc_resolver.split(",") if r.strip()]
+        vdns_list = [d.strip() for d in args.qc_vpn_dns.split(",") if d.strip()]
+        exp_days = None if args.qc_expiry_days < 0 else args.qc_expiry_days
         res = core.export_qyrix_qc(
-            cfg, user, proto=proto, online=args.qc_online, share_as_link=args.qc_link,
+            cfg, user, proto=proto, name=args.qc_name,
+            online=args.qc_online, share_as_link=args.qc_link,
             max_devices=args.qc_max_devices, link_ttl_days=args.qc_link_days,
+            expiry_days=exp_days, hwid=args.qc_hwid, password=args.qc_password,
+            note=args.qc_note, tg=args.qc_tg,
+            slow_dns_type=args.qc_type, dns_transport=args.qc_transport,
+            dns_resolvers=res_list, vpn_dns_servers=vdns_list,
+            tunnel_count=args.qc_tunnels, tls=args.qc_tls, sni=args.qc_sni,
+            ws_host=args.qc_ws_host, allow_insecure=args.qc_insecure,
+            use_mux=args.qc_mux, block_quic=not args.qc_allow_quic,
+            block_ads=args.qc_block_ads, use_fake_dns=args.qc_fakedns,
+            locked=not args.qc_unlocked,
             out_path=args.qc_out or None,
         )
         if args.qc_link:
