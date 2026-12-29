@@ -832,6 +832,9 @@ def export_qyrix_qc(
     res_list = [str(r).strip() for r in (dns_resolvers or []) if str(r).strip()]
     vpn_dns_list = [str(r).strip() for r in (vpn_dns_servers or []) if str(r).strip()]
     cfg_name = str(name or "").strip() or f"{user['username']} (QX SlowDNS)"
+    sd_mode = str(cfg.get("slowdns_mode", "qx") or "qx").strip().lower()
+    want_hc = sd_mode == "hc"
+    want_qx = sd_mode == "qx"
     payload = {
         "name": cfg_name,
         "serverAddress": str(cfg.get("server_ip", "")).strip(),
@@ -846,7 +849,9 @@ def export_qyrix_qc(
         "allowInsecure": bool(allow_insecure),
         "nsDomain": str(cfg.get("ns_domain", "")).strip(),
         "publicKey": pubkey,
-        "qxLockKey": qxkey,
+        "qxHandshake": want_qx,
+        "hcHandshake": want_hc,
+        "qxLockKey": qxkey if want_qx else "",
         "dnsTransport": trans_u,
         "slowDnsType": qtype_u,
         "dnsResolvers": res_list,
