@@ -65,7 +65,7 @@ SSH_PORTS="$(detect_ssh_ports)"
 
 echo -e "\n${CYAN}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
 echo -e "${CYAN}║${RESET}  ${BOLD}SLOW DNS + V2RAY MANAGER v1.0.0 — UBUNTU / DEBIAN INSTALLER${RESET}         ${CYAN}║${RESET}"
-echo -e "${CYAN}║${RESET}  ${GREEN}${BOLD}◈ Script by Terousd ◈${RESET}  │  ${CYAN}@about_terousd (https://t.me/about_terousd)${RESET} ${CYAN}║${RESET}"
+echo -e "${CYAN}║${RESET}  ${GREEN}${BOLD}◈ Script by Terousd ◈${RESET}  │  ${CYAN}@QYRIX_Custom (https://t.me/QYRIX_Custom)${RESET}   ${CYAN}║${RESET}"
 echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════╝${RESET}\n"
 
 verify_dns_records() {
@@ -358,7 +358,7 @@ if [[ -f /root/.bashrc ]] && ! grep -q "SlowDNS + V2Ray Manager login hint" /roo
 if [[ $- == *i* ]]; then
     echo -e "\033[38;5;37m╔══════════════════════════════════════════════════════════════════════╗\033[0m"
     echo -e "\033[38;5;37m║\033[0m  \033[1;97mSLOW DNS + V2RAY MANAGER v1.0.0\033[0m  \033[38;5;245m│\033[0m  \033[1;38;5;50mScript by Terousd\033[0m  ▸  Type \033[1;38;5;48mmenu\033[0m \033[38;5;37m║\033[0m"
-    echo -e "\033[38;5;37m║\033[0m  \033[38;5;111mTelegram:\033[0m \033[97m@about_terousd (https://t.me/about_terousd)\033[0m                \033[38;5;37m║\033[0m"
+    echo -e "\033[38;5;37m║\033[0m  \033[38;5;111mTelegram:\033[0m \033[97m@QYRIX_Custom (https://t.me/QYRIX_Custom)\033[0m                  \033[38;5;37m║\033[0m"
     echo -e "\033[38;5;37m╚══════════════════════════════════════════════════════════════════════╝\033[0m"
 fi
 EOF
@@ -430,4 +430,4 @@ fi
 echo ""
 ok "Installation complete on ${OS_PRETTY} (${ARCH_RAW})!"
 echo -e "Type ${BOLD}${GREEN}menu${RESET} anytime to open the Slow DNS + V2Ray Manager v1.0.0 (Script by Terousd)."
-echo -e "Telegram Channel: ${CYAN}https://t.me/about_terousd${RESET}"
+echo -e "Telegram Channel: ${CYAN}https://t.me/QYRIX_Custom${RESET}"

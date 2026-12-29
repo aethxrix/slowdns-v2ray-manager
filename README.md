@@ -2,7 +2,7 @@
 
 > **✦ Script by Terousd ✦** — All-in-One SlowDNS (`dnstt`) + V2Ray (`Xray-core`) Terminal Manager & Universal Ubuntu / Debian Installer (`v1.0.0`).
 >
-> **Telegram:** [@about_terousd](https://t.me/about_terousd)
+> **Telegram:** [@QYRIX_Custom](https://t.me/QYRIX_Custom)
 
 ## One-Line Install
 

@@ -990,7 +990,7 @@ def main_menu():
         print(box_sep(tee_top=True))
         print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}  {SLATE}│{RESET}  {badge(14, ORANGE)} {WHITE}Enforce{RESET}  {SLATE}│{RESET}  {badge(15, RED)} {RED}Uninstall{RESET}  {SLATE}│{RESET}  {badge(16, GREEN)} {WHITE}Export .qc{RESET}  {SLATE}│{RESET}  {badge(17, CYAN)} {WHITE}QX Limits{RESET}  {SLATE}│{RESET}  {badge(0, SLATE)} {WHITE}Exit{RESET}"))
         print(box_bottom())
-        print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@about_terousd{RESET} {SLATE}(https://t.me/about_terousd){RESET}")
+        print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@QYRIX_Custom{RESET} {SLATE}(https://t.me/QYRIX_Custom){RESET}")
         try:
             choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-17]:{RESET} ").strip()
             _dispatch(choice)

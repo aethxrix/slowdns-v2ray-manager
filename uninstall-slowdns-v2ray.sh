@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Slow DNS + V2Ray Manager v1.0.0 — Clean Uninstaller (Reset VPS)
-# Protected Release — Script by Terousd | https://t.me/about_terousd
+# Protected Release — Script by Terousd | https://t.me/QYRIX_Custom
 # ==============================================================================
 set -euo pipefail
 [[ ${EUID:-$(id -u)} -eq 0 ]] || { echo "Please run as root (sudo bash $0)." >&2; exit 1; }

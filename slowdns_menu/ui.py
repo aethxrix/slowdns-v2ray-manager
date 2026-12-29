@@ -175,7 +175,7 @@ def header():
     print(box_top("SLOW DNS + V2RAY MANAGER v1.0.0"))
     print(box_row(
         f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}   "
-        f"{SLATE}│{RESET}   {BLUE}Telegram:{RESET} {BOLD}{CYAN}@about_terousd{RESET} {SLATE}│{RESET} {WHITE}t.me/about_terousd{RESET}"
+        f"{SLATE}│{RESET}   {BLUE}Telegram:{RESET} {BOLD}{CYAN}@QYRIX_Custom{RESET} {SLATE}│{RESET} {WHITE}t.me/QYRIX_Custom{RESET}"
     ))
     print(box_sep(tee_bot=True))
     print(box_cols(
