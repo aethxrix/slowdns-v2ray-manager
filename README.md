@@ -32,6 +32,30 @@ menu
   - Auto-frees Ubuntu `systemd-resolved` UDP 53 stub, configures UFW (detecting real SSH ports including Ubuntu `ssh.socket`), Fail2Ban (`ssh.service` + `sshd.service`), and 1GB Swap.
 - **Backup & Restore:** Validated `.tar.gz` archives (`chmod 600`) with JSON + `xray -test` pre-checks and automatic rollback.
 
+## SlowDNS Handshake Modes (`qx` & `hc`)
+
+- **`qx` (default, QYRIX-Only `QXA1`)**: runs `qxdnstt-server` with per-VPS `server.qxkey` and VPS-side per-config device limit/freeze (`/var/lib/qxdnstt/qx_limits.json`).
+- **`hc` (HC Handshake)**: runs your own supplied `slowdns` binary installed via `menu --install-hc-bin /path/to/slowdns`.
+
+Switch anytime from `menu` → **8. SlowDNS Settings** → **8. SlowDNS Handshake Mode**, or via CLI:
+
+```bash
+menu --slowdns-mode qx
+menu --slowdns-mode hc
+menu --qx-limits
+menu --qx-unfreeze <CONFIG_ID>
+menu --qx-reset-devices <CONFIG_ID>
+```
+
+## Export QYRIX `.qc` & Share Links (`menu` → `16`)
+
+Choose **Quick Export** (`TXT`, `8.8.8.8:53`, locked, online link auto-deletes max 7d) or **Custom Export** (name, record type, transport, resolvers, tunnel count, TLS/SNI/Mux/Ads/QUIC/FakeDNS/VPN DNS, HWID, password, note, Telegram link).
+
+```bash
+menu --set-qyrix-token <TOKEN>
+menu --export-qc user1 --qc-link --qc-max-devices 1 --qc-link-days 7 --qc-expiry-days 0
+```
+
 ## CLI Shortcuts
 
 ```bash

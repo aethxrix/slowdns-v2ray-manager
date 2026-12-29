@@ -788,42 +788,29 @@ def action_export_qc():
         p_ch = input("  Protocol [1=VLESS, 2=VMESS] (default 1): ").strip()
         proto = "VMESS" if p_ch == "2" else "VLESS"
 
-    default_name = f"{user['username']} (QX SlowDNS)"
-    cfg_name = input(f"  Config name [{default_name}]: ").strip() or default_name
+    print(f"  {CYAN}1){RESET} Quick Export   {SLATE}(TXT, 8.8.8.8:53, locked, fastest){RESET}")
+    print(f"  {CYAN}2){RESET} Custom Export  {SLATE}(name, record, DNS, TLS, Mux, Ads, note, TG...){RESET}")
+    style = input("  Choose [1-2, default 1]: ").strip() or "1"
 
-    m_ch = input("  Export mode [1=Offline .qc, 2=Online .qc, 3=Online Share Link (max 7d)] (default 1): ").strip()
+    m_ch = input("  Export mode [1=Offline .qc, 2=Online .qc, 3=Online Share Link (max 7d)] (default 3): ").strip() or "3"
     online = m_ch in ("2", "3")
     share_link = m_ch == "3"
-    lock_ch = input("  Lock config? [Y/n] (default Y): ").strip().lower()
-    locked = lock_ch not in ("n", "no")
 
-    max_dev = 0
-    link_days = 7
-    raw_md = input("  VPS device limit [0=unlimited, freezes if exceeded]: ").strip()
+    raw_md = input("  VPS device limit [0=unlimited, 1+=freeze on extra device]: ").strip()
     max_dev = int(raw_md) if raw_md.isdigit() else 0
+    link_days = 7
     if share_link:
         raw_ld = input("  Link auto-delete days [1-7, default 7]: ").strip()
         link_days = max(1, min(7, int(raw_ld))) if raw_ld.isdigit() else 7
 
-    raw_exp = input("  Expiry days [Enter=user expiry, 0=never]: ").strip()
-    expiry_days = int(raw_exp) if raw_exp.isdigit() else None
-
-    print("  SlowDNS record: 1=TXT (fastest)  2=AUTO  3=HTTPS/RX  4=SVCB/VX  5=DNSKEY/FT  6=NULL")
-    qt_map = {"1": "TXT", "2": "AUTO", "3": "HTTPS", "4": "SVCB", "5": "DNSKEY", "6": "NULL"}
-    qt_ch = input("  Choose [1-6, default 1 TXT]: ").strip()
-    slow_dns_type = qt_map.get(qt_ch, "TXT")
-
-    tr_ch = input("  DNS transport [1=UDP, 2=DoH, 3=DoT] (default 1 UDP): ").strip()
-    dns_transport = {"2": "DOH", "3": "DOT"}.get(tr_ch, "UDP")
-    default_res = "8.8.8.8:53" if dns_transport == "UDP" else ""
-    res_prompt = f"  DNS resolver(s), comma-separated [{default_res or 'optional'}]: "
-    raw_res = input(res_prompt).strip() or default_res
-    dns_resolvers = [r.strip() for r in raw_res.split(",") if r.strip()]
-
-    raw_tc = input("  Tunnel count [1-4, default 1]: ").strip()
-    tunnel_count = max(1, min(4, int(raw_tc))) if raw_tc.isdigit() else 1
-
-    adv_ch = input("  Customize advanced options (TLS/SNI/Mux/Ads/QUIC/FakeDNS/VPN DNS)? [y/N]: ").strip().lower()
+    default_name = f"{user['username']} (QX SlowDNS)"
+    cfg_name = default_name
+    locked = True
+    expiry_days = None
+    slow_dns_type = "TXT"
+    dns_transport = "UDP"
+    dns_resolvers = ["8.8.8.8:53"]
+    tunnel_count = 1
     tls = False
     sni = ""
     ws_host = ""
@@ -833,23 +820,52 @@ def action_export_qc():
     block_ads = False
     use_fake_dns = False
     vpn_dns_servers = []
-    if adv_ch in ("y", "yes"):
-        tls = input("    Enable TLS? [y/N]: ").strip().lower() in ("y", "yes")
-        if tls:
-            sni = input("    SNI (optional): ").strip()
-            allow_insecure = input("    Allow insecure TLS? [y/N]: ").strip().lower() in ("y", "yes")
-        ws_host = input("    WS Host header (optional): ").strip()
-        use_mux = input("    Enable Mux? [y/N]: ").strip().lower() in ("y", "yes")
-        block_quic = input("    Block QUIC (UDP 443)? [Y/n]: ").strip().lower() not in ("n", "no")
-        block_ads = input("    Block Ads? [y/N]: ").strip().lower() in ("y", "yes")
-        use_fake_dns = input("    Enable FakeDNS? [y/N]: ").strip().lower() in ("y", "yes")
-        raw_vdns = input("    Custom VPN DNS (comma-separated, optional): ").strip()
-        vpn_dns_servers = [d.strip() for d in raw_vdns.split(",") if d.strip()]
+    hwid = ""
+    pw = ""
+    note = ""
+    tg = ""
 
-    hwid = input("  HWID lock (optional, comma-separated): ").strip()
-    pw = input("  Password lock (optional): ").strip()
-    note = input("  Note (optional): ").strip()
-    tg = input("  Telegram link (optional): ").strip()
+    if style == "2":
+        cfg_name = input(f"  Config name [{default_name}]: ").strip() or default_name
+        lock_ch = input("  Lock config? [Y/n] (default Y): ").strip().lower()
+        locked = lock_ch not in ("n", "no")
+        user_exp_lbl = user.get("expires", "unlimited")
+        raw_exp = input(f"  Config expiry days [0=never, Enter=user expiry ({user_exp_lbl})]: ").strip()
+        expiry_days = int(raw_exp) if raw_exp.isdigit() else None
+        print("  SlowDNS record: 1=TXT (fastest)  2=AUTO  3=HTTPS/RX  4=SVCB/VX  5=DNSKEY/FT  6=NULL")
+        qt_map = {"1": "TXT", "2": "AUTO", "3": "HTTPS", "4": "SVCB", "5": "DNSKEY", "6": "NULL"}
+        qt_ch = input("  Choose [1-6, default 1 TXT]: ").strip()
+        slow_dns_type = qt_map.get(qt_ch, "TXT")
+        tr_ch = input("  DNS transport [1=UDP, 2=DoH, 3=DoT] (default 1 UDP): ").strip()
+        dns_transport = {"2": "DOH", "3": "DOT"}.get(tr_ch, "UDP")
+        default_res = "8.8.8.8:53" if dns_transport == "UDP" else ""
+        raw_res = input(f"  DNS resolver(s), comma-separated [{default_res or 'optional'}]: ").strip() or default_res
+        dns_resolvers = [r.strip() for r in raw_res.split(",") if r.strip()]
+        raw_tc = input("  Tunnel count [1-4, default 1]: ").strip()
+        tunnel_count = max(1, min(4, int(raw_tc))) if raw_tc.isdigit() else 1
+        adv_ch = input("  Customize advanced options (TLS/SNI/Mux/Ads/QUIC/FakeDNS/VPN DNS)? [y/N]: ").strip().lower()
+        if adv_ch in ("y", "yes"):
+            tls = input("    Enable TLS? [y/N]: ").strip().lower() in ("y", "yes")
+            if tls:
+                sni = input("    SNI (optional): ").strip()
+                allow_insecure = input("    Allow insecure TLS? [y/N]: ").strip().lower() in ("y", "yes")
+            ws_host = input("    WS Host header (optional): ").strip()
+            use_mux = input("    Enable Mux? [y/N]: ").strip().lower() in ("y", "yes")
+            block_quic = input("    Block QUIC (UDP 443)? [Y/n]: ").strip().lower() not in ("n", "no")
+            block_ads = input("    Block Ads? [y/N]: ").strip().lower() in ("y", "yes")
+            use_fake_dns = input("    Enable FakeDNS? [y/N]: ").strip().lower() in ("y", "yes")
+            raw_vdns = input("    Custom VPN DNS (comma-separated, optional): ").strip()
+            vpn_dns_servers = [d.strip() for d in raw_vdns.split(",") if d.strip()]
+        hwid = input("  HWID lock (optional, comma-separated): ").strip()
+        pw = input("  Password lock (optional): ").strip()
+        note = input("  Note (optional): ").strip()
+        tg = input("  Telegram link (optional): ").strip()
+    else:
+        user_exp_lbl = user.get("expires", "unlimited")
+        raw_exp = input(f"  Config expiry days [0=never, Enter=user expiry ({user_exp_lbl})]: ").strip()
+        expiry_days = int(raw_exp) if raw_exp.isdigit() else None
+        note = input("  Note (optional): ").strip()
+        tg = input("  Telegram link (optional): ").strip()
     out_path = ""
     if not share_link:
         default_out = f"/root/{user['username']}_qx.qc"
@@ -876,6 +892,45 @@ def action_export_qc():
                 print(f"{CYAN}Config ID: {res['configId']} │ VPS Device Limit: {lim_lbl}{RESET}")
     except Exception as e:
         print(f"{RED}Export failed: {e}{RESET}")
+
+
+def action_qx_limits():
+    while True:
+        cfgs = core.list_qx_limits()
+        print()
+        print(box_top("QX PER-CONFIG DEVICE LIMITS", color=CYAN))
+        if not cfgs:
+            print(box_row(f"  {SLATE}No per-config QX device limits registered yet.{RESET}", color=CYAN))
+        else:
+            items = list(cfgs.items())
+            for i, (cid, entry) in enumerate(items, 1):
+                st = f"{RED}FROZEN{RESET}" if entry.get("frozen") else f"{GREEN}ACTIVE{RESET}"
+                seen = len(entry.get("devices") or [])
+                lim = entry.get("maxDevices", 0)
+                lim_s = str(lim) if lim > 0 else "∞"
+                lbl = str(entry.get("label", "-"))[:14]
+                print(box_row(f"  {badge(i, CYAN)} {YELLOW}{cid[:12]}{RESET}  {WHITE}{lbl:<14}{RESET}  {seen}/{lim_s}  {st}", color=CYAN))
+        print(box_sep(color=CYAN))
+        print(box_row(f"  {CYAN}U{RESET} Unfreeze config    {SLATE}│{RESET}    {YELLOW}R{RESET} Reset devices & unfreeze    {SLATE}│{RESET}    {SLATE}0{RESET} Back", color=CYAN))
+        print(box_bottom(color=CYAN))
+        cmd = input(f"  {CYAN}▸{RESET} {BOLD}Action [U/R/0]:{RESET} ").strip().lower()
+        if cmd in ("0", ""):
+            break
+        if cmd in ("u", "r") and cfgs:
+            items = list(cfgs.items())
+            raw_idx = input("  Enter number or config ID prefix: ").strip()
+            target = raw_idx
+            if raw_idx.isdigit():
+                idx = int(raw_idx) - 1
+                if 0 <= idx < len(items):
+                    target = items[idx][0]
+            try:
+                cid, e = core.unfreeze_qx_limit(target, reset_devices=(cmd == "r"))
+                verb = "Reset & unfrozen" if cmd == "r" else "Unfrozen"
+                print(f"{GREEN}{verb} {cid[:12]} ({e.get('label', '-')}){RESET}")
+            except Exception as ex:
+                print(f"{RED}Failed: {ex}{RESET}")
+            pause()
 
 
 def _dispatch(choice):
@@ -911,6 +966,8 @@ def _dispatch(choice):
         action_uninstall()
     elif choice == "16":
         action_export_qc(); pause()
+    elif choice == "17":
+        action_qx_limits()
     elif choice == "0":
         print("Bye!")
         sys.exit(0)
@@ -931,11 +988,11 @@ def main_menu():
         print(box_cols(f"  {badge(5, RED)} {WHITE}Delete User{RESET}", f"  {badge(11, BLUE)} {WHITE}Server Info, Logs & Monitor{RESET}"))
         print(box_cols(f"  {badge(6, GREEN)} {WHITE}Live Traffic & Online{RESET}", f"  {badge(12, GREEN)} {WHITE}Backup & Restore (.tar.gz){RESET}"))
         print(box_sep(tee_top=True))
-        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}   {SLATE}│{RESET}   {badge(14, ORANGE)} {WHITE}Enforce{RESET}   {SLATE}│{RESET}   {badge(15, RED)} {RED}Uninstall{RESET}   {SLATE}│{RESET}   {badge(16, GREEN)} {WHITE}Export .qc{RESET}   {SLATE}│{RESET}   {badge(0, SLATE)} {WHITE}Exit{RESET}"))
+        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}  {SLATE}│{RESET}  {badge(14, ORANGE)} {WHITE}Enforce{RESET}  {SLATE}│{RESET}  {badge(15, RED)} {RED}Uninstall{RESET}  {SLATE}│{RESET}  {badge(16, GREEN)} {WHITE}Export .qc{RESET}  {SLATE}│{RESET}  {badge(17, CYAN)} {WHITE}QX Limits{RESET}  {SLATE}│{RESET}  {badge(0, SLATE)} {WHITE}Exit{RESET}"))
         print(box_bottom())
         print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@about_terousd{RESET} {SLATE}(https://t.me/about_terousd){RESET}")
         try:
-            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-16]:{RESET} ").strip()
+            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-17]:{RESET} ").strip()
             _dispatch(choice)
         except (EOFError, KeyboardInterrupt):
             print(f"\n{YELLOW}Returned to main menu (press 0 to exit).{RESET}")
