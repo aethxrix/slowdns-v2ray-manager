@@ -780,9 +780,8 @@ def action_export_qc():
     share_link = m_ch == "3"
     max_dev = 0
     link_days = 7
-    if online:
-        raw_md = input("  Max devices [0=unlimited]: ").strip()
-        max_dev = int(raw_md) if raw_md.isdigit() else 0
+    raw_md = input("  VPS device limit [0=unlimited, freezes if exceeded]: ").strip()
+    max_dev = int(raw_md) if raw_md.isdigit() else 0
     if share_link:
         raw_ld = input("  Link auto-delete days [1-7, default 7]: ").strip()
         link_days = max(1, min(7, int(raw_ld))) if raw_ld.isdigit() else 7
@@ -805,6 +804,9 @@ def action_export_qc():
             print(f"{CYAN}Deep link: {res.get('deepLink')}{RESET}")
         else:
             print(f"{GREEN}Exported locked QYRIX .qc ({res['bytes']} bytes): {res['path']}{RESET}")
+            if res.get("configId"):
+                lim_lbl = f"{max_dev} (freeze on violation)" if max_dev > 0 else "unlimited"
+                print(f"{CYAN}Config ID: {res['configId']} │ VPS Device Limit: {lim_lbl}{RESET}")
     except Exception as e:
         print(f"{RED}Export failed: {e}{RESET}")
 
@@ -898,6 +900,9 @@ def cli():
     p.add_argument("--qc-max-devices", type=int, default=0, help="Max online devices (0=unlimited)")
     p.add_argument("--qc-link-days", type=int, default=7, help="Auto-delete link after 1-7 days")
     p.add_argument("--qc-out", metavar="PATH", default="", help="Output .qc file path")
+    p.add_argument("--qx-limits", action="store_true", help="List VPS per-config device limits and frozen status")
+    p.add_argument("--qx-unfreeze", metavar="CONFIG_ID", help="Unfreeze a frozen QXA1 config (keeps seen devices)")
+    p.add_argument("--qx-reset-devices", metavar="CONFIG_ID", help="Unfreeze and clear seen devices for a QXA1 config")
     p.add_argument("--auto-reboot", metavar="SPEC")
     p.add_argument("--soft-reboot", action="store_true")
     p.add_argument("--backup", action="store_true")
@@ -1067,6 +1072,22 @@ def cli():
             print(res.get("link", ""))
         else:
             print(f"Exported: {res['path']} ({res['bytes']} bytes)")
+    elif args.qx_limits:
+        cfgs = core.list_qx_limits()
+        if not cfgs:
+            print("No per-config QX device limits registered.")
+        for cid, entry in cfgs.items():
+            st = "FROZEN" if entry.get("frozen") else "ACTIVE"
+            seen = len(entry.get("devices") or [])
+            lim = entry.get("maxDevices", 0)
+            lim_s = str(lim) if lim > 0 else "unlimited"
+            print(f"{cid[:12]}  label={entry.get('label','-')}  devices={seen}/{lim_s}  status={st}")
+    elif args.qx_unfreeze:
+        cid, e = core.unfreeze_qx_limit(args.qx_unfreeze, reset_devices=False)
+        print(f"Unfrozen {cid} ({e.get('label','-')})")
+    elif args.qx_reset_devices:
+        cid, e = core.unfreeze_qx_limit(args.qx_reset_devices, reset_devices=True)
+        print(f"Reset & unfrozen {cid} ({e.get('label','-')})")
     elif args.uninstall:
         if args.yes:
             steps = core.uninstall_all(

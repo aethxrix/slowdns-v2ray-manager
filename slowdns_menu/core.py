@@ -27,6 +27,8 @@ PRIVKEY_FILE = os.path.join(BASE_DIR, "server.key")
 PUBKEY_FILE = os.path.join(BASE_DIR, "server.pub")
 QXKEY_FILE = os.path.join(BASE_DIR, "server.qxkey")
 QYRIX_TOKEN_FILE = os.path.join(BASE_DIR, "qyrix_export.token")
+QX_LIMITS_DIR = "/var/lib/qxdnstt"
+QX_LIMITS_FILE = os.path.join(QX_LIMITS_DIR, "qx_limits.json")
 QYRIX_EXPORT_URL = os.environ.get("QYRIX_EXPORT_URL", "https://qxc.terousd.site/v1/vps/export-qc")
 BACKUP_DIR = "/root/backups"
 XRAY_BIN = "/usr/local/bin/xray"
@@ -564,6 +566,15 @@ def ensure_dnstt_user_and_perms():
     if os.path.exists(QXKEY_FILE):
         os.chown(QXKEY_FILE, 0, gid)
         os.chmod(QXKEY_FILE, 0o640)
+    uid = pwd.getpwnam("dnstt").pw_uid
+    os.makedirs(QX_LIMITS_DIR, exist_ok=True)
+    os.chown(QX_LIMITS_DIR, uid, gid)
+    os.chmod(QX_LIMITS_DIR, 0o750)
+    if not os.path.exists(QX_LIMITS_FILE):
+        with open(QX_LIMITS_FILE, "w", encoding="utf-8") as lf:
+            lf.write('{\n  "configs": {}\n}\n')
+    os.chown(QX_LIMITS_FILE, uid, gid)
+    os.chmod(QX_LIMITS_FILE, 0o660)
     if os.path.exists(USERS_FILE):
         os.chown(USERS_FILE, 0, 0)
         os.chmod(USERS_FILE, 0o600)
@@ -816,7 +827,7 @@ def export_qyrix_qc(
         "telegramLink": str(tg or "").strip(),
         "locked": True,
         "online": want_online,
-        "maxDevices": max(0, int(max_devices or 0)) if want_online else 0,
+        "maxDevices": max(0, int(max_devices or 0)),
         "shareAsLink": want_link,
         "linkTtlDays": max(1, min(7, int(link_ttl_days or 7))),
     }
@@ -834,6 +845,7 @@ def export_qyrix_qc(
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw = resp.read()
+            resp_cfg_id = (resp.headers.get("X-QYRIX-Config-Id") or "").strip().lower()
     except urllib.error.HTTPError as e:
         err_body = e.read().decode("utf-8", errors="replace")
         try:
@@ -846,12 +858,88 @@ def export_qyrix_qc(
 
     if want_link:
         info = json.loads(raw.decode("utf-8"))
+        if int(max_devices or 0) > 0 and info.get("configId"):
+            register_qx_limit(info["configId"], user["username"], int(max_devices))
         return info
+    if int(max_devices or 0) > 0 and resp_cfg_id:
+        register_qx_limit(resp_cfg_id, user["username"], int(max_devices))
     dest = out_path or f"/root/{user['username']}_qx.qc"
     with open(dest, "wb") as f:
         f.write(raw)
     os.chmod(dest, 0o600)
-    return {"ok": True, "mode": "file", "path": dest, "bytes": len(raw), "online": want_online}
+    return {"ok": True, "mode": "file", "path": dest, "bytes": len(raw), "online": want_online, "configId": resp_cfg_id}
+
+
+
+def _load_qx_limits_doc():
+    try:
+        if os.path.exists(QX_LIMITS_FILE):
+            with open(QX_LIMITS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                if not isinstance(data.get("configs"), dict):
+                    data["configs"] = {}
+                return data
+    except Exception:
+        pass
+    return {"configs": {}}
+
+
+def _save_qx_limits_doc(doc):
+    os.makedirs(QX_LIMITS_DIR, exist_ok=True)
+    tmp = QX_LIMITS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+    os.chmod(tmp, 0o660)
+    try:
+        pw = pwd.getpwnam("dnstt")
+        os.chown(tmp, pw.pw_uid, pw.pw_gid)
+    except Exception:
+        pass
+    os.replace(tmp, QX_LIMITS_FILE)
+
+
+def register_qx_limit(config_id, label, max_devices):
+    cid = str(config_id or "").strip().lower()
+    if len(cid) != 32:
+        return
+    lim = max(0, int(max_devices or 0))
+    doc = _load_qx_limits_doc()
+    existing = doc["configs"].get(cid, {})
+    doc["configs"][cid] = {
+        "label": str(label or ""),
+        "maxDevices": lim,
+        "devices": list(existing.get("devices") or []),
+        "frozen": False,
+        "frozenAt": 0,
+        "frozenBy": "",
+    }
+    _save_qx_limits_doc(doc)
+
+
+def list_qx_limits():
+    return _load_qx_limits_doc().get("configs", {})
+
+
+def unfreeze_qx_limit(config_id_prefix, reset_devices=False):
+    pref = str(config_id_prefix or "").strip().lower()
+    doc = _load_qx_limits_doc()
+    cfgs = doc.get("configs", {})
+    matches = [k for k in cfgs if k.startswith(pref)]
+    if not matches:
+        raise RuntimeError(f"No config matching '{config_id_prefix}' found.")
+    if len(matches) > 1:
+        raise RuntimeError(f"Prefix '{config_id_prefix}' matched {len(matches)} configs; provide more chars.")
+    cid = matches[0]
+    entry = cfgs[cid]
+    entry["frozen"] = False
+    entry["frozenAt"] = 0
+    entry["frozenBy"] = ""
+    if reset_devices:
+        entry["devices"] = []
+    _save_qx_limits_doc(doc)
+    return cid, entry
 
 
 def clear_udp53_redirects():
@@ -890,7 +978,7 @@ def update_dnstt_service(cfg, restart=True):
     use_qx = (slowdns_mode == "qx") and os.path.isfile(QXDNSTT_BIN)
     if use_qx:
         ensure_qxkey()
-        exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+        exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
         desc = "SlowDNS (QYRIX-Only QXA1) Tunnel to V2Ray/Xray"
     elif os.path.isfile(DNSTT_BIN):
         exec_cmd = f"{DNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"

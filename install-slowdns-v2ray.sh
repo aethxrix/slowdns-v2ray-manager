@@ -273,6 +273,10 @@ sys.exit(1)' "$GO_ARCH"
     install -m 755 "${TMP_DIR}/dnstt-server" /usr/local/bin/dnstt-server
 fi
 id -u dnstt >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin dnstt
+mkdir -p /var/lib/qxdnstt
+chown dnstt:dnstt /var/lib/qxdnstt && chmod 750 /var/lib/qxdnstt
+if [[ ! -f /var/lib/qxdnstt/qx_limits.json ]]; then printf '{"configs": {}}\n' > /var/lib/qxdnstt/qx_limits.json; fi
+chown dnstt:dnstt /var/lib/qxdnstt/qx_limits.json && chmod 660 /var/lib/qxdnstt/qx_limits.json
 ok "dnstt-server ready (user: dnstt)"
 
 # 2a. Install QYRIX-Only SlowDNS server (qxdnstt-server, QXA1 handshake + per-VPS lock key)
