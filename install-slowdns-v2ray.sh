@@ -342,7 +342,7 @@ cfg = {
     "server_ip": ip, "ns_domain": ns, "a_domain": ad, "slowdns_port": int(sp),
     "udp53_redirect": redir.lower() == "true", "v2ray_bind": vb, "v2ray_port": int(vp),
     "vless_ws_port": 10001, "vmess_ws_port": 10002, "vmess_tcp_port": 10003, "api_port": 10085,
-    "vless_ws_path": "/vless", "vmess_ws_path": "/vmess", "dns_mtu": 1232,
+    "vless_ws_path": "/vless", "vmess_ws_path": "/vmess", "dns_mtu": 1452,
     "auto_disable_expired": True, "tweak_profile": tw,
     "auto_reboot": {"enabled": False, "mode": "daily", "hour": 4, "minute": 0, "interval_hours": 12, "weekday": 0, "soft_only": False},
 }

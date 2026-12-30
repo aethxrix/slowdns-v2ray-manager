@@ -23,7 +23,7 @@ menu
 - **User Management & Quotas:** Create, list, renew, enable/disable, edit protocol (`VLESS` / `VMess` / `Both`), set GB quotas, reset traffic, regenerate UUID, QR codes, and auto-disable expired or over-quota users.
 - **Live Traffic & Online Users:** Real-time per-user traffic & online session tracking via Xray `StatsService` API (`127.0.0.1:10085`), persisted every 5 minutes with cross-process `fcntl` file locking.
 - **Port Manager:** View and change SlowDNS UDP port, V2Ray main TCP port, internal fallback ports (`10001–10003`), and Stats API port (`10085`) with live conflict guards, SSH port protection, auto-rollback, UDP 53 `iptables` NAT redirect toggle, SlowDNS-only (`127.0.0.1`) bind toggle, and automatic UFW rule sync.
-- **SlowDNS Performance Boost (3 Profiles):** One-click switch between **Normal** (`MTU 1100`, 16MB buffers), **Fast** (`MTU 1200`, 25MB buffers, `Nice -5`), and **Super Fast** (`MTU 1232`, 32MB buffers, `Nice -10`), plus live UDP kernel drop counters and RAM cache flush.
+- **SlowDNS Performance Boost (3 Profiles):** One-click switch between **Normal** (`MTU 1100`, 16MB buffers), **Fast** (`MTU 1200`, 25MB buffers, `Nice -5`), and **Super Fast** (`MTU 1452` dynamic EDNS0, 32MB buffers, `Nice -10`), plus live UDP kernel drop counters and RAM cache flush.
 - **Auto Reboot System:** Daily, even-interval (`1/2/3/4/6/8/12/24h`), or weekly schedule; Full VPS reboot or Soft Service restart; server timezone switcher; flushes Xray stats safely before rebooting.
 - **Security & Cross-OS Hardening:**
   - SHA2-256 verified Xray-core download (`.dgst`) & official upstream `dnstt-server` built with SHA256-verified official Go.

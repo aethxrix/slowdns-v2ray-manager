@@ -58,7 +58,7 @@ DEFAULT_CONFIG = {
     "api_port": 10085,
     "vless_ws_path": "/vless",
     "vmess_ws_path": "/vmess",
-    "dns_mtu": 1232,
+    "dns_mtu": 1452,
     "auto_disable_expired": True,
     "tweak_profile": "normal",
     "auto_reboot": {
@@ -144,8 +144,8 @@ TWEAK_PROFILES = {
     },
     "superfast": {
         "label": "Super Fast",
-        "desc": "Maximum throughput & burst speed (MTU 1232, 32MB buffers, Nice -10)",
-        "dns_mtu": 1232,
+        "desc": "Maximum throughput & burst speed (MTU 1452 dynamic EDNS0, 32MB buffers, Nice -10)",
+        "dns_mtu": 1452,
         "dnstt_nice": -10,
         "dnstt_nofile": 262144,
         "xray_nice": -5,
@@ -867,7 +867,7 @@ def clear_udp53_redirects():
 
 def update_dnstt_service(cfg, restart=True):
     ns_domain = cfg["ns_domain"]
-    mtu = int(cfg.get("dns_mtu", 1232))
+    mtu = int(cfg.get("dns_mtu", 1452))
     slowdns_port = int(cfg.get("slowdns_port", 53))
     port = int(cfg.get("v2ray_port", 80))
     use_redir = bool(cfg.get("udp53_redirect", False)) and slowdns_port != 53
