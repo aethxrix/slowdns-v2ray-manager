@@ -47,9 +47,9 @@ def action_create_user():
         print(f"{RED}User '{username}' already exists.{RESET}")
         return
 
-    print("\nProtocol: 1) Both VLESS + VMess (Recommended)  2) VLESS only  3) VMess only")
-    p_map = {"1": "both", "2": "vless", "3": "vmess"}
-    p_ch = input("Choose [1-3] (default 1): ").strip() or "1"
+    print("\nProtocol: 1) All (VLESS + VMess + SS, Recommended)  2) VLESS  3) VMess  4) Shadowsocks")
+    p_map = {"1": "both", "2": "vless", "3": "vmess", "4": "ss"}
+    p_ch = input("Choose [1-4] (default 1): ").strip() or "1"
     if p_ch not in p_map:
         print(f"{RED}Invalid protocol choice.{RESET}")
         return
@@ -340,6 +340,8 @@ def action_slowdns_settings():
     while True:
         cfg = core.load_config()
         exp_m = f"{GREEN}Auto-Disable{RESET}" if cfg.get("auto_disable_expired", True) else f"{RED}Auto-Delete{RESET}"
+        backend = cfg.get("slowdns_backend", "v2ray")
+        be_lbl = f"{GREEN}Shadowsocks ({cfg.get('ss_method', 'aes-128-gcm')}){RESET}" if backend == "ss" else f"{CYAN}VLESS / VMess (:{cfg['v2ray_port']}){RESET}"
         print()
         print(box_top("SLOWDNS & TRANSPORT SETTINGS", color=CYAN))
         print(box_row(f"  {badge(1, CYAN)} {WHITE}Change NS Domain        {RESET} {YELLOW}{cfg['ns_domain']}{RESET}", color=CYAN))
@@ -350,11 +352,12 @@ def action_slowdns_settings():
         print(box_row(f"  {badge(6, BLUE)} {WHITE}Change VMess WS Path    {RESET} {CYAN}{cfg['vmess_ws_path']}{RESET}", color=CYAN))
         print(box_row(f"  {badge(7, GREEN)} {WHITE}Expiry Policy Mode      {RESET} {exp_m}", color=CYAN))
         print(box_row(f"  {badge(8, YELLOW)} {WHITE}Rotate QX Lock Key      {RESET} {SLATE}(cuts off old QXA1 configs){RESET}", color=CYAN))
+        print(box_row(f"  {badge(9, MAGENTA)} {WHITE}SlowDNS Backend         {RESET} {be_lbl}", color=CYAN))
         print(box_sep(color=CYAN))
-        print(box_row(f"  {badge(9, RED)} {RED}Regenerate SlowDNS Keypair{RESET} {SLATE}(breaks existing client keys){RESET}", color=CYAN))
+        print(box_row(f"  {badge(10, RED)} {RED}Regenerate SlowDNS Keypair{RESET} {SLATE}(breaks existing client keys){RESET}", color=CYAN))
         print(box_row(f"  {badge(0, SLATE)} {WHITE}Back to Main Menu{RESET}", color=CYAN))
         print(box_bottom(color=CYAN))
-        ch = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-9]:{RESET} ").strip()
+        ch = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-10]:{RESET} ").strip()
         if ch in ("0", ""):
             break
         elif ch == "1":
@@ -407,11 +410,11 @@ def action_slowdns_settings():
                 print(f"{RED}Invalid IP.{RESET}")
             pause()
         elif ch == "4":
-            print("  Presets: 512 (strict ISPs), 900, 1100 (Normal), 1200 (Fast), 1232 (Super Fast)")
+            print("  Presets: 512 (strict ISPs), 900, 1100 (Normal), 1232 (Fast), 1452 (Super Fast)")
             try:
-                mtu = int(input(f"New MTU [512-1400] (current {cfg['dns_mtu']}): ").strip())
-                if not (512 <= mtu <= 1400):
-                    raise ValueError("MTU must be 512-1400.")
+                mtu = int(input(f"New MTU [512-1452] (current {cfg['dns_mtu']}): ").strip())
+                if not (512 <= mtu <= 1452):
+                    raise ValueError("MTU must be 512-1452.")
             except ValueError as e:
                 print(f"{RED}{e}{RESET}")
                 pause()
@@ -464,6 +467,39 @@ def action_slowdns_settings():
                 print(f"{GREEN}New QX Lock Key: {new_k}{RESET}")
             pause()
         elif ch == "9":
+            print(f"\n  {BOLD}SlowDNS Backend:{RESET}")
+            print("    1) VLESS / VMess  (default, port 80 — both work together)")
+            print("    2) Shadowsocks    (port 10004 — aes-128-gcm / chacha20-ietf-poly1305)")
+            b_ch = input("  Choose [1-2] (Enter to cancel): ").strip()
+            if b_ch not in ("1", "2"):
+                continue
+            new_be = "ss" if b_ch == "2" else "v2ray"
+            new_method = cfg.get("ss_method", "aes-128-gcm")
+            if new_be == "ss":
+                print(f"\n  {BOLD}Shadowsocks Cipher:{RESET}")
+                print("    1) aes-128-gcm              (default, fastest avg)")
+                print("    2) chacha20-ietf-poly1305")
+                m_ch = input("  Choose [1-2, default 1]: ").strip() or "1"
+                new_method = "chacha20-ietf-poly1305" if m_ch == "2" else "aes-128-gcm"
+            with core.state_lock():
+                old = core.load_config()
+                users = core.load_users()
+                nc = dict(old, slowdns_backend=new_be, ss_method=new_method)
+                try:
+                    core.sync_xray(nc, users, restart=True)
+                    core.update_dnstt_service(nc, restart=True)
+                    time.sleep(0.5)
+                    if not core.is_service_active("dnstt-server"):
+                        raise RuntimeError("dnstt-server failed to start")
+                    core.save_json_atomic(core.CONFIG_FILE, nc, mode=0o644)
+                    label = f"Shadowsocks ({new_method})" if new_be == "ss" else "VLESS / VMess"
+                    print(f"{GREEN}SlowDNS backend switched to {label}.{RESET}")
+                except Exception as e:
+                    core.sync_xray(old, users, restart=True)
+                    core.update_dnstt_service(old, restart=True)
+                    print(f"{RED}Failed ({e}); rolled back.{RESET}")
+            pause()
+        elif ch == "10":
             if input(f"{RED}Regenerate SlowDNS keys? [y/N]: {RESET}").strip().lower() == "y":
                 with core.state_lock():
                     gen_bin = core.QXDNSTT_BIN if os.path.isfile(core.QXDNSTT_BIN) else core.DNSTT_BIN

@@ -306,10 +306,12 @@ def print_user_config(cfg, user, show_qr=False):
     if qx_mode:
         print(box_row(f"  {SLATE}QX Lock Key{RESET} {DIM}(QYRIX Custom only — 64-char hex){RESET}"))
         print(box_row(f"  {BOLD}{GREEN}{qxkey}{RESET}"))
+    backend = cfg.get("slowdns_backend", "v2ray")
+    backend_lbl = f"Shadowsocks ({cfg.get('ss_method', 'aes-128-gcm')}) :{cfg.get('ss_port', 10004)}" if backend == "ss" else f"V2Ray TCP:{cfg['v2ray_port']}"
     print(box_row(f"  {SLATE}Server/Host{RESET} {cfg['server_ip']}  {SLATE}│{RESET}  {cfg['a_domain']}"))
-    print(box_row(f"  {SLATE}Ports      {RESET} SlowDNS UDP:{cfg['slowdns_port']} (MTU {cfg['dns_mtu']})  {SLATE}│{RESET}  V2Ray TCP:{cfg['v2ray_port']}"))
+    print(box_row(f"  {SLATE}Ports      {RESET} SlowDNS UDP:{cfg['slowdns_port']} (MTU {cfg['dns_mtu']})  {SLATE}│{RESET}  {backend_lbl}"))
     print(box_bottom())
-    print(f"\n  {BOLD}{YELLOW}◈ V2Ray Share Links{RESET}")
+    print(f"\n  {BOLD}{YELLOW}◈ Share Links{RESET}")
     for label, link in links.items():
         print(f"\n  {BOLD}{GREEN}{label}:{RESET}\n  {link}")
     if show_qr and core.shutil.which("qrencode") and links:

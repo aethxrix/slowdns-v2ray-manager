@@ -55,6 +55,9 @@ DEFAULT_CONFIG = {
     "vless_ws_port": 10001,
     "vmess_ws_port": 10002,
     "vmess_tcp_port": 10003,
+    "ss_port": 10004,
+    "ss_method": "aes-128-gcm",
+    "slowdns_backend": "v2ray",
     "api_port": 10085,
     "vless_ws_path": "/vless",
     "vmess_ws_path": "/vmess",
@@ -186,6 +189,7 @@ PORT_FIELDS = [
     ("vless_ws_port", "VLESS WS Fallback", "tcp", "127.0.0.1", "Internal fallback (VLESS WS)"),
     ("vmess_ws_port", "VMess WS Fallback", "tcp", "127.0.0.1", "Internal fallback (VMess WS)"),
     ("vmess_tcp_port", "VMess TCP Fallback", "tcp", "127.0.0.1", "Internal default fallback"),
+    ("ss_port", "Shadowsocks Backend", "tcp", "127.0.0.1", "Internal Shadowsocks SlowDNS target"),
     ("api_port", "Xray Stats API", "tcp", "127.0.0.1", "Internal Xray gRPC stats API"),
 ]
 
@@ -195,6 +199,7 @@ PORT_ALIASES = {
     "vless_ws": "vless_ws_port", "vless_ws_port": "vless_ws_port",
     "vmess_ws": "vmess_ws_port", "vmess_ws_port": "vmess_ws_port",
     "vmess_tcp": "vmess_tcp_port", "vmess_tcp_port": "vmess_tcp_port",
+    "ss": "ss_port", "shadowsocks": "ss_port", "ss_port": "ss_port",
     "api": "api_port", "api_port": "api_port",
 }
 
@@ -763,7 +768,10 @@ def flush_stats_into_users(cfg, users):
 
 def build_xray_config(cfg, users):
     today = datetime.date.today()
-    vless_c, vmess_c = [], []
+    ss_method = cfg.get("ss_method", "aes-128-gcm")
+    if ss_method not in ("aes-128-gcm", "chacha20-ietf-poly1305"):
+        ss_method = "aes-128-gcm"
+    vless_c, vmess_c, ss_c = [], [], []
     for u in users:
         if not u.get("enabled", True) or is_user_expired(u, today) or is_user_over_quota(u):
             continue
@@ -772,6 +780,8 @@ def build_xray_config(cfg, users):
             vless_c.append({"id": u["uuid"], "level": 0, "email": f"{u['username']}@vless"})
         if p in ("vmess", "both"):
             vmess_c.append({"id": u["uuid"], "alterId": 0, "level": 0, "email": f"{u['username']}@vmess"})
+        if p in ("ss", "both"):
+            ss_c.append({"password": str(u.get("ss_password") or u["uuid"]), "method": ss_method, "level": 0, "email": f"{u['username']}@ss"})
     v2_bind = cfg.get("v2ray_bind", "0.0.0.0")
     if v2_bind not in ("0.0.0.0", "127.0.0.1"):
         v2_bind = "0.0.0.0"
@@ -781,6 +791,7 @@ def build_xray_config(cfg, users):
     vl_p = int(cfg.get("vless_ws_port", 10001))
     vm_wp = int(cfg.get("vmess_ws_port", 10002))
     vm_tp = int(cfg.get("vmess_tcp_port", 10003))
+    ss_p = int(cfg.get("ss_port", 10004))
     api_p = int(cfg.get("api_port", 10085))
     vl_path = cfg.get("vless_ws_path", "/vless")
     vm_path = cfg.get("vmess_ws_path", "/vmess")
@@ -803,6 +814,7 @@ def build_xray_config(cfg, users):
             {"tag": "vless-ws", "listen": "127.0.0.1", "port": vl_p, "protocol": "vless", "sniffing": sniff, "settings": {"clients": vless_c, "decryption": "none"}, "streamSettings": {"network": "ws", "wsSettings": {"path": vl_path}}},
             {"tag": "vmess-ws", "listen": "127.0.0.1", "port": vm_wp, "protocol": "vmess", "sniffing": sniff, "settings": {"clients": vmess_c}, "streamSettings": {"network": "ws", "wsSettings": {"path": vm_path}}},
             {"tag": "vmess-tcp", "listen": "127.0.0.1", "port": vm_tp, "protocol": "vmess", "sniffing": sniff, "settings": {"clients": vmess_c}, "streamSettings": {"network": "tcp"}},
+            {"tag": "shadowsocks", "listen": "127.0.0.1", "port": ss_p, "protocol": "shadowsocks", "sniffing": sniff, "settings": {"method": ss_method, "clients": ss_c, "network": "tcp,udp"}},
         ],
         "outbounds": [{"tag": "direct", "protocol": "freedom"}, {"tag": "blocked", "protocol": "blackhole"}],
         "routing": {
@@ -894,12 +906,13 @@ def update_dnstt_service(cfg, restart=True):
         f"ExecStopPost=-+{ipt} -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports {slowdns_port}\n"
     ) if use_redir else ""
 
-    dnstt_target_port = port
+    backend = cfg.get("slowdns_backend", "v2ray")
+    dnstt_target_port = int(cfg.get("ss_port", 10004)) if backend == "ss" else port
     if not os.path.isfile(QXDNSTT_BIN):
         raise RuntimeError(f"qxdnstt-server binary not installed at {QXDNSTT_BIN}.")
     ensure_qxkey()
     exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
-    desc = "SlowDNS (QYRIX-Only QXA1) Tunnel to V2Ray/Xray"
+    desc = f"SlowDNS (QYRIX-Only QXA1) Tunnel to {'Shadowsocks' if backend == 'ss' else 'V2Ray/Xray'}"
     unit = f"""[Unit]
 Description={desc}
 After=network-online.target xray.service
@@ -970,7 +983,7 @@ def apply_port_changes(updates, udp53_redirect=None, v2ray_bind=None):
             new_cfg["v2ray_bind"] = v2ray_bind
 
         ssh_ports = get_ssh_ports()
-        tcp_keys = ["v2ray_port", "vless_ws_port", "vmess_ws_port", "vmess_tcp_port", "api_port"]
+        tcp_keys = ["v2ray_port", "vless_ws_port", "vmess_ws_port", "vmess_tcp_port", "ss_port", "api_port"]
         seen = {}
         for k in tcp_keys:
             p = int(new_cfg[k])
@@ -1160,6 +1173,14 @@ def make_links(cfg, user):
         for lbl, net, h, pth, ps in [("VMess WS", "ws", host, vm_path, f"{name}-VMESS-WS"), ("VMess TCP", "tcp", "", "", f"{name}-VMESS-TCP")]:
             obj = {"v": "2", "ps": ps, "add": host, "port": str(port), "id": uid, "aid": "0", "scy": "auto", "net": net, "type": "none", "host": h, "path": pth, "tls": ""}
             links[lbl] = "vmess://" + base64.b64encode(json.dumps(obj, separators=(",", ":")).encode()).decode()
+    if proto in ("ss", "both"):
+        ss_method = cfg.get("ss_method", "aes-128-gcm")
+        if ss_method not in ("aes-128-gcm", "chacha20-ietf-poly1305"):
+            ss_method = "aes-128-gcm"
+        ss_port = int(cfg.get("ss_port", 10004))
+        ss_pass = str(user.get("ss_password") or uid)
+        userinfo = base64.urlsafe_b64encode(f"{ss_method}:{ss_pass}".encode()).decode().rstrip("=")
+        links[f"Shadowsocks ({ss_method})"] = f"ss://{userinfo}@{host}:{ss_port}#{urllib.parse.quote(name + '-SS')}"
     return links
 
 
