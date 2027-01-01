@@ -280,7 +280,7 @@ chown dnstt:dnstt /var/lib/qxdnstt/qx_limits.json && chmod 660 /var/lib/qxdnstt/
 ok "dnstt-server ready (user: dnstt)"
 
 # 2a. Install QYRIX-Only SlowDNS server (qxdnstt-server, QXA1 handshake + per-VPS lock key)
-if [[ ! -x /usr/local/bin/qxdnstt-server ]]; then
+if [[ ! -x /usr/local/bin/qxdnstt-server || "${QX_FORCE_UPDATE:-0}" == "1" ]]; then
     SCRIPT_DIR_QX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     QX_LOCAL="${SCRIPT_DIR_QX}/dist/qxdnstt-server-linux-${GO_ARCH}"
     QX_URL="${QXDNSTT_URL:-https://github.com/aethxrix/slowdns-v2ray-manager/releases/latest/download/qxdnstt-server-linux-${GO_ARCH}}"
@@ -343,6 +343,7 @@ cfg = {
     "udp53_redirect": redir.lower() == "true", "v2ray_bind": vb, "v2ray_port": int(vp),
     "vless_ws_port": 10001, "vmess_ws_port": 10002, "vmess_tcp_port": 10003, "api_port": 10085,
     "vless_ws_path": "/vless", "vmess_ws_path": "/vmess", "dns_mtu": 1452,
+    "dns_mode": "kcp", "kcp_sndwnd": 512, "kcp_rcvwnd": 1024, "kcp_interval": 10,
     "auto_disable_expired": True, "tweak_profile": tw,
     "auto_reboot": {"enabled": False, "mode": "daily", "hour": 4, "minute": 0, "interval_hours": 12, "weekday": 0, "soft_only": False},
 }

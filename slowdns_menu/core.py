@@ -62,6 +62,10 @@ DEFAULT_CONFIG = {
     "vless_ws_path": "/vless",
     "vmess_ws_path": "/vmess",
     "dns_mtu": 1452,
+    "dns_mode": "kcp",
+    "kcp_sndwnd": 512,
+    "kcp_rcvwnd": 1024,
+    "kcp_interval": 10,
     "auto_disable_expired": True,
     "tweak_profile": "normal",
     "auto_reboot": {
@@ -880,6 +884,12 @@ def clear_udp53_redirects():
 def update_dnstt_service(cfg, restart=True):
     ns_domain = cfg["ns_domain"]
     mtu = int(cfg.get("dns_mtu", 1452))
+    dns_mode = str(cfg.get("dns_mode", "kcp")).strip().lower()
+    if dns_mode not in ("kcp", "framed"):
+        dns_mode = "kcp"
+    kcp_sndwnd = max(8, int(cfg.get("kcp_sndwnd", 512)))
+    kcp_rcvwnd = max(16, int(cfg.get("kcp_rcvwnd", 1024)))
+    kcp_interval = max(10, int(cfg.get("kcp_interval", 10)))
     slowdns_port = int(cfg.get("slowdns_port", 53))
     port = int(cfg.get("v2ray_port", 80))
     use_redir = bool(cfg.get("udp53_redirect", False)) and slowdns_port != 53
@@ -911,7 +921,12 @@ def update_dnstt_service(cfg, restart=True):
     if not os.path.isfile(QXDNSTT_BIN):
         raise RuntimeError(f"qxdnstt-server binary not installed at {QXDNSTT_BIN}.")
     ensure_qxkey()
-    exec_cmd = f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} {ns_domain} 127.0.0.1:{dnstt_target_port}"
+    exec_cmd = (
+        f"{QXDNSTT_BIN} -udp :{slowdns_port} -mtu {mtu} -mode {dns_mode} "
+        f"-sndwnd {kcp_sndwnd} -rcvwnd {kcp_rcvwnd} -kcp-interval {kcp_interval} "
+        f"-privkey-file {PRIVKEY_FILE} -qxkey-file {QXKEY_FILE} -limits-file {QX_LIMITS_FILE} "
+        f"{ns_domain} 127.0.0.1:{dnstt_target_port}"
+    )
     desc = f"SlowDNS (QYRIX-Only QXA1) Tunnel to {'Shadowsocks' if backend == 'ss' else 'V2Ray/Xray'}"
     unit = f"""[Unit]
 Description={desc}
