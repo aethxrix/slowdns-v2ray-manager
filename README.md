@@ -67,6 +67,17 @@ Configure two DNS records at your domain provider (DNS-only / grey cloud on Clou
 1. **A Record:** `slowdns.yourdomain.com` → `<Your VPS IP>`
 2. **NS Record:** `ns.yourdomain.com` → `slowdns.yourdomain.com`
 
+## Update (Keep All Users & Config)
+
+Update manager scripts and `qxdnstt-server` in-place (keeps `users.json`, `config.json`, keys, device limits, and running Xray):
+
+- From interactive dashboard: run `menu` → select **`16` (Update)**.
+- Via CLI: `menu --update`
+- Standalone one-liner:
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/aethxrix/slowdns-v2ray-manager/main/update-slowdns-v2ray.sh)
+```
+
 ## Uninstall / Reset VPS
 
 Remove everything cleanly (services, binaries, users, configs, cron jobs, sysctl tweaks, and firewall rules — while preserving SSH access):

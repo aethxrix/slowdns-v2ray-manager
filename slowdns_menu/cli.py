@@ -810,6 +810,40 @@ def action_uninstall():
 
 
 
+def action_update():
+    print()
+    print(box_top("UPDATE SLOWDNS + V2RAY MANAGER", color=CYAN))
+    print(box_row(f"  {GREEN}SAFE:{RESET} {WHITE}Updates manager scripts and qxdnstt-server binary in-place.{RESET}", color=CYAN))
+    print(box_row(f"  {SLATE}Keeps users.json, config.json, keys, device limits & Xray running.{RESET}", color=CYAN))
+    print(box_bottom(color=CYAN))
+    confirm = input(f"\n  {CYAN}▸{RESET} Run in-place update now? [Y/n]: ").strip().lower()
+    if confirm in ("n", "no"):
+        print(f"{YELLOW}Update cancelled.{RESET}")
+        return
+    if _run_inplace_update():
+        print(f"\n{GREEN}Reloading updated menu...{RESET}")
+        time.sleep(0.5)
+        os.execv("/usr/local/bin/menu", ["/usr/local/bin/menu"])
+
+
+def _run_inplace_update():
+    import subprocess
+    url = "https://raw.githubusercontent.com/aethxrix/slowdns-v2ray-manager/main/update-slowdns-v2ray.sh"
+    print(f"\n{CYAN}[*]{RESET} Running updater from GitHub...")
+    try:
+        res = subprocess.run(
+            ["bash", "-c", f"curl -fsSL --retry 3 --max-time 30 '{url}' | bash"],
+            check=False,
+        )
+        if res.returncode != 0:
+            print(f"{RED}Update failed (exit {res.returncode}).{RESET}")
+            return False
+        return True
+    except Exception as e:
+        print(f"{RED}Update failed: {e}{RESET}")
+        return False
+
+
 def _dispatch(choice):
     if choice == "1":
         action_create_user(); pause()
@@ -841,6 +875,8 @@ def _dispatch(choice):
         action_enforce_or_prune(); pause()
     elif choice == "15":
         action_uninstall()
+    elif choice == "16":
+        action_update(); pause()
     elif choice == "0":
         print("Bye!")
         sys.exit(0)
@@ -861,11 +897,11 @@ def main_menu():
         print(box_cols(f"  {badge(5, RED)} {WHITE}Delete User{RESET}", f"  {badge(11, BLUE)} {WHITE}Server Info, Logs & Monitor{RESET}"))
         print(box_cols(f"  {badge(6, GREEN)} {WHITE}Live Traffic & Online{RESET}", f"  {badge(12, GREEN)} {WHITE}Backup & Restore (.tar.gz){RESET}"))
         print(box_sep(tee_top=True))
-        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}    {SLATE}│{RESET}    {badge(14, ORANGE)} {WHITE}Enforce / Prune{RESET}    {SLATE}│{RESET}    {badge(15, RED)} {RED}Uninstall{RESET}    {SLATE}│{RESET}    {badge(0, SLATE)} {WHITE}Exit{RESET}"))
+        print(box_row(f"  {badge(13, YELLOW)} {WHITE}Restart{RESET}  {SLATE}│{RESET}  {badge(14, ORANGE)} {WHITE}Enforce{RESET}  {SLATE}│{RESET}  {badge(15, RED)} {RED}Uninstall{RESET}  {SLATE}│{RESET}  {badge(16, CYAN)} {CYAN}Update{RESET}  {SLATE}│{RESET}  {badge(0, SLATE)} {WHITE}Exit{RESET}"))
         print(box_bottom())
         print(f"  {CYAN}◈{RESET} {BOLD}{WHITE}Script by Terousd{RESET}  {SLATE}│{RESET}  {BLUE}Telegram:{RESET} {CYAN}@QYRIX_Custom{RESET} {SLATE}(https://t.me/QYRIX_Custom){RESET}")
         try:
-            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-15]:{RESET} ").strip()
+            choice = input(f"  {CYAN}▸{RESET} {BOLD}Select option [0-16]:{RESET} ").strip()
             _dispatch(choice)
         except (EOFError, KeyboardInterrupt):
             print(f"\n{YELLOW}Returned to main menu (press 0 to exit).{RESET}")
@@ -900,6 +936,7 @@ def cli():
     p.add_argument("--quota-gb", type=float, default=0)
     p.add_argument("--max-devices", type=int, default=0, help="Per-user device limit (0=unlimited, 1+=freeze on extra device)")
     p.add_argument("--delete", metavar="USERNAME")
+    p.add_argument("--update", action="store_true", help="Update manager scripts and qxdnstt-server in-place (keeps users/config)")
     p.add_argument("--uninstall", action="store_true", help="Completely uninstall SlowDNS + V2Ray and reset VPS")
     p.add_argument("--yes", action="store_true", help="Skip interactive confirmation for --uninstall")
     p.add_argument("--purge-backups", action="store_true", help="Also delete /root/backups during --uninstall")
@@ -1033,6 +1070,9 @@ def cli():
             core.sync_xray(cfg, rem, restart=True)
             core.save_json_atomic(core.USERS_FILE, rem)
         print(f"Deleted user '{args.delete}'.")
+    elif args.update:
+        if not _run_inplace_update():
+            sys.exit(1)
     elif args.uninstall:
         if args.yes:
             steps = core.uninstall_all(
